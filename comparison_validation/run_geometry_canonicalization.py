@@ -62,8 +62,20 @@ def run(output: Path) -> None:
     if output.exists():
         raise FileExistsError(f"Existing output is not overwritten: {output}")
     prior = json.loads((SOURCE / "verification.json").read_text(encoding="utf-8"))
-    protected = dict(prior["protected_sha256"])
+    protected, historical_code_changes = {}, {}
+    for path, digest in prior["protected_sha256"].items():
+        current = _sha(Path(path))
+        if current != digest:
+            if Path(path).suffix != ".py":
+                raise ValueError(f"Historical protected data changed before this run: {path}")
+            historical_code_changes[str(Path(path).relative_to(ROOT))] = {
+                "historical_sha256": digest, "run_start_sha256": current}
+        protected[path] = current
     protected.update({str(p.resolve()): _sha(p) for p in SOURCE.rglob("*") if p.is_file()})
+    original_results = ROOT / "comparison_validation" / "geometry_canonicalization_v1"
+    protected.update({str(p.resolve()): _sha(p) for p in original_results.rglob("*") if p.is_file()})
+    protected.update({str(p.resolve()): _sha(p) for p in (ROOT / "floorplan_change" / "ui").rglob("*.py")})
+    protected[str(ROOT / "app.py")] = _sha(ROOT / "app.py")
     for name in ("run_symbol_guided_geometry.py", "symbol_guided_geometry_visual_review.json"):
         p = ROOT / "comparison_validation" / name
         protected[str(p)] = _sha(p)
@@ -73,6 +85,10 @@ def run(output: Path) -> None:
     output.mkdir()
     _write(output / "rule.json", RULE)
     summary, rows, anchors_seen = {}, [], set()
+    with (original_results / "range_summary.csv").open(encoding="utf-8-sig", newline="") as file:
+        old_scopes = {(row["drawing"], row["observation_id"], int(row["radius_multiplier"])): row
+                      for row in csv.DictReader(file)}
+    original_summary = json.loads((original_results / "summary.json").read_text(encoding="utf-8"))
     for name in ("84a-reference", "84a-target"):
         source = SOURCE / name / "geometry_parsing.json"
         data = json.loads(source.read_text(encoding="utf-8"))
@@ -112,9 +128,18 @@ def run(output: Path) -> None:
                              "observation_id": oid, "radius_multiplier": scope["radius_multiplier"],
                              "original_primitives": len(pids),
                              "canonical_lines": counts["LINE"], "canonical_arcs": counts["CIRCULAR_ARC"],
+                             "bezier_arcs": sum(g["method"].startswith("CUBIC_") for g in selected),
                              "polyline_arcs": sum(g["method"] == "CONNECTED_POLYLINE_CIRCLE_FIT" for g in selected),
                              "merged_lines": sum(g["geometry_type"] == "LINE" and len(g["source_edge_ids"]) > 1 for g in selected),
-                             "rectangles": counts["RECTANGLE"], "partial_support_models": len(partial)})
+                             "rectangles": counts["RECTANGLE"], "partial_support_models": len(partial),
+                             "unresolved_primitives": sum(not pid_index[pid] for pid in pids),
+                             "multiple_hypothesis_primitives": sum(len(pid_index[pid]) > 1 for pid in pids),
+                             "max_arc_radial_rms_native": max(
+                                 (g["native"]["errors"]["radial_rms"] for g in selected
+                                  if g["geometry_type"] == "CIRCULAR_ARC"), default=None)})
+                previous = old_scopes[(name, oid, scope["radius_multiplier"])]
+                for field in ("canonical_lines", "canonical_arcs", "polyline_arcs", "merged_lines", "rectangles"):
+                    rows[-1]["prior_"+field] = int(previous[field])
                 if scope["radius_multiplier"] == 8:
                     image = panels(data, selected, scope["element_ids"],
                                    anchor["geometry"]["native"]["center"],
@@ -142,7 +167,7 @@ def run(output: Path) -> None:
                 65 <= p["arc_fit"]["angle_degrees"] <= 115 and p["arc_fit"]["radius"] > 0 and
                 p["arc_fit"]["radial_rms_px"] <= .035*p["arc_fit"]["radius"] for p in old_arcs),
             "canonical_type_counts": dict(counts),
-            "canonical_cubic_arcs": sum(g["method"] == "CUBIC_EXISTING_FIT_ARC_NORMALIZED_COORDINATES" for g in models),
+            "canonical_cubic_arcs": sum(g["method"].startswith("CUBIC_") for g in models),
             "additional_polyline_arcs": sum(g["method"] == "CONNECTED_POLYLINE_CIRCLE_FIT" for g in models),
             "merged_line_models": sum(g["geometry_type"] == "LINE" and len(g["source_edge_ids"]) > 1 for g in models),
             "unresolved_primitives": len(result["unresolved_primitive_ids"]),
@@ -152,13 +177,51 @@ def run(output: Path) -> None:
             "error_distributions_native_px": {field: distribution(field) for field in
                 ("max_original_support_deviation", "radial_rms", "max_radial_deviation", "max_corner_deviation")},
             "topology_contacts": len(result["topology"]["straight_edge_contacts"]),
+            "original_canonical_summary": original_summary["drawings"][name],
+            "radial_rms_definition": RULE["circle_objective"],
+            "historical_radial_rms_definition": "UNWEIGHTED_VERTICES_AND_MIDPOINTS_OR_129_UNIFORM_T_SAMPLES",
         }
+        stats["errors_by_geometry_type"] = {}
+        for kind in ("LINE", "CIRCULAR_ARC", "RECTANGLE"):
+            selected = [g for g in models if g["geometry_type"] == kind]
+            fields = sorted({key for g in selected for key in g["native"]["errors"]})
+            stats["errors_by_geometry_type"][kind] = {
+                key: {"max": float(max(np.max(g["native"]["errors"][key]) for g in selected if key in g["native"]["errors"])),
+                      "median": float(np.median([g["native"]["errors"][key] for g in selected if key in g["native"]["errors"]]))}
+                for key in fields}
+        failure_examples = []
+        seen_reasons = set()
+        for attempt in result["unresolved_hypothesis_attempts"]:
+            reasons = set(attempt["fit"]["reasons"])-seen_reasons
+            if not reasons:
+                continue
+            seen_reasons.update(reasons)
+            points = np.asarray(attempt["native"]["original_points"])
+            center = (points.min(axis=0)+points.max(axis=0))/2
+            radius = max(float(np.ptp(points, axis=0).max()/14), 1.)
+            number = len(failure_examples)+1
+            _image(folder / f"unresolved-example-{number}.png", panels(
+                data, [], attempt["source_primitive_ids"], center.tolist(), radius,
+                "UNRESOLVED: "+", ".join(sorted(reasons))))
+            failure_examples.append({"file": f"unresolved-example-{number}.png",
+                                     "canonical_geometry_id": attempt["canonical_geometry_id"],
+                                     "source_primitive_ids": attempt["source_primitive_ids"],
+                                     "reasons": attempt["fit"]["reasons"], "fit": attempt["fit"]})
+        _write(folder / "unresolved_examples.json", failure_examples)
         for i, g in enumerate((g for g in models if g["method"] == "CONNECTED_POLYLINE_CIRCLE_FIT"), 1):
             points = np.asarray(g["source_points_native"])
             center = (points.min(axis=0)+points.max(axis=0))/2
             radius = float(np.ptp(points, axis=0).max()/14)
             _image(folder / f"polyline-arc-{i}.png", panels(
                 data, [g], g["source_primitive_ids"], center.tolist(), radius, f"POLYLINE ARC {i}"))
+        for i, g in enumerate((g for g in models if g["geometry_type"] == "RECTANGLE"
+                               and len(g["source_points_native"]) > 5), 1):
+            points = np.asarray(g["source_points_native"])
+            center = (points.min(axis=0)+points.max(axis=0))/2
+            radius = max(float(np.ptp(points, axis=0).max()/14), 1.)
+            _image(folder / f"subdivided-rectangle-{i}.png", panels(
+                data, [g], g["source_primitive_ids"], center.tolist(), radius,
+                f"SUBDIVIDED RECTANGLE {i} - NOT AN OBJECT"))
         if name == "84a-target":
             # Diagnostic of the requested case, never a canonicalization condition.
             ids = {pid for pid, p in data["vectors"]["primitives"].items() if p["path_index"] == 17525}
@@ -171,8 +234,16 @@ def run(output: Path) -> None:
             center = (all_points.min(axis=0)+all_points.max(axis=0))/2
             radius = float(np.ptp(all_points, axis=0).max()/14)
             relevant = [g for g in models if set(g["source_primitive_ids"]) <= ids]
-            _image(folder / "requested-path-17525.png", panels(data, relevant, sorted(ids), center.tolist(),
-                                                              radius, "C4 ORIGINAL 13 SEGMENTS"))
+            image = panels(data, relevant, sorted(ids), center.tolist(), radius, "C4 ORIGINAL 13 SEGMENTS")
+            header = np.full((32, image.shape[1], 3), 255, np.uint8)
+            if requested:
+                errors = requested[0]["native"]["errors"]
+                label = (f"RMS={errors['radial_rms']:.6f} px  MAX={errors['max_radial_deviation']:.6f} px  "
+                         f"NRMS={errors['normalized_rms']:.6g}")
+            else:
+                label = "NO ACCEPTED ARC HYPOTHESIS"
+            cv2.putText(header, label, (8, 22), cv2.FONT_HERSHEY_SIMPLEX, .5, (0, 0, 0), 1)
+            _image(folder / "requested-path-17525.png", np.vstack([header, image]))
             stats["requested_path_arc_hypotheses"] = len(requested)
         summary[name] = stats
         _write(folder / "canonical_geometry.json", result)
@@ -190,6 +261,7 @@ def run(output: Path) -> None:
             raise ValueError(f"Existing source changed: {path}")
     _write(output / "verification.json", {
         "status": "COMPUTED_VISUAL_REVIEW_PENDING", "protected_file_count": len(protected),
+        "preexisting_historical_code_changes": historical_code_changes,
         "implementation_sha256": {str(p): _sha(p) for p in (
             ROOT / "floorplan_change" / "geometry_canonicalization.py", Path(__file__).resolve())},
         "protected_sha256": protected,

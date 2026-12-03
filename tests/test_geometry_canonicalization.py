@@ -2,6 +2,7 @@ from copy import deepcopy
 import json
 import math
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -60,7 +61,8 @@ class CanonicalizationTests(unittest.TestCase):
         self.assertEqual(cubic["status"], "ACCEPTED_HYPOTHESIS")
         self.assertEqual(polygon["status"], "ACCEPTED_HYPOTHESIS")
         np.testing.assert_allclose(cubic["parameters"]["center"], polygon["parameters"]["center"], atol=.03)
-        self.assertAlmostEqual(cubic["parameters"]["radius"], polygon["parameters"]["radius"], delta=.03)
+        chord_sagitta = 80*(1-math.cos(math.pi/52))
+        self.assertAlmostEqual(cubic["parameters"]["radius"], polygon["parameters"]["radius"], delta=chord_sagitta)
 
     def test_no_short_edge_cutoff_and_arc_direction(self):
         angle = np.linspace(0, math.pi/2, 14)
@@ -68,7 +70,7 @@ class CanonicalizationTests(unittest.TestCase):
         result = canonicalize(vectors(list(zip(points[:-1].tolist(), points[1:].tolist()))))
         arc = next(g for g in result["geometries"] if g["geometry_type"] == "CIRCULAR_ARC")
         self.assertEqual(len(arc["source_edge_ids"]), 13)
-        self.assertAlmostEqual(arc["native"]["parameters"]["radius"], 20)
+        self.assertAlmostEqual(arc["native"]["parameters"]["radius"], 20, delta=20*(1-math.cos(math.pi/52)))
         reversed_fit = fit_circular_arc(points[::-1])
         self.assertLess(reversed_fit["parameters"]["signed_sweep_degrees"], 0)
 
@@ -94,8 +96,9 @@ class CanonicalizationTests(unittest.TestCase):
         rotation = np.array([[math.cos(angle), -math.sin(angle)], [math.sin(angle), math.cos(angle)]])
         transformed = fit_circular_arc(points@rotation.T*3+[1e7, -2e7], 3)
         self.assertEqual(transformed["status"], original["status"])
-        self.assertAlmostEqual(transformed["parameters"]["radius"]/3, 30, places=6)
-        np.testing.assert_allclose(transformed["parameters"]["center"], [1e7, -2e7], atol=1e-6)
+        self.assertAlmostEqual(transformed["parameters"]["radius"]/3, original["parameters"]["radius"], places=6)
+        np.testing.assert_allclose(transformed["parameters"]["center"],
+                                   np.asarray(original["parameters"]["center"])@rotation.T*3+[1e7, -2e7], atol=1e-6)
         self.assertAlmostEqual(transformed["errors"]["normalized_rms"], original["errors"]["normalized_rms"], places=8)
         line = fit_line(np.array([[0, 0], [10, 0], [30, 0]])@rotation.T*3+[1e7, -2e7], 3)
         self.assertEqual(line["status"], "ACCEPTED_HYPOTHESIS")
@@ -138,6 +141,60 @@ class CanonicalizationTests(unittest.TestCase):
                                                [[5, 0], [5, 3]]]))
         self.assertEqual(len(branched["topology"]["source_edges"]), 3)
         self.assertFalse(any(len(g["source_edge_ids"]) > 1 for g in branched["geometries"]))
+
+    def test_radial_objective_is_stationary_and_independent_of_polyline_subdivision(self):
+        angles = np.linspace(0, math.pi/2, 14)
+        points = 80*np.c_[np.cos(angles), np.sin(angles)]
+        split = np.vstack([a+(b-a)*t for i, (a, b) in enumerate(zip(points[:-1], points[1:]))
+                           for t in np.linspace(0, 1, i+2, endpoint=False)]+[points[-1]])
+        original, divided = fit_circular_arc(points), fit_circular_arc(split)
+        self.assertEqual(divided["status"], "ACCEPTED_HYPOTHESIS")
+        for field in ("center", "radius", "signed_sweep_degrees"):
+            np.testing.assert_allclose(original["parameters"][field], divided["parameters"][field], atol=1e-7)
+        self.assertAlmostEqual(original["errors"]["normalized_rms"], divided["errors"]["normalized_rms"], places=10)
+        self.assertLess(original["errors"]["radial_rms"], original["errors"]["initial_radial_rms"])
+        nodes, weights = np.polynomial.legendre.leggauss(16)
+        delta = np.diff(points, axis=0)
+        samples = (points[:-1, None]+((nodes+1)/2)[None, :, None]*delta[:, None]).reshape(-1, 2)
+        weights = (np.linalg.norm(delta, axis=1)[:, None]*weights[None]).ravel()
+        weights /= weights.sum()
+        center = np.asarray(original["parameters"]["center"])
+        offsets = center-samples
+        distances = np.linalg.norm(offsets, axis=1)
+        residuals = distances-original["parameters"]["radius"]
+        gradient = np.sum(weights[:, None]*residuals[:, None]*np.c_[offsets/distances[:, None], -np.ones(len(offsets))], axis=0)
+        np.testing.assert_allclose(gradient, 0, atol=1e-7)
+        self.assertAlmostEqual(np.sqrt(np.sum(weights*residuals**2)), original["errors"]["radial_rms"], places=9)
+
+    def test_closed_subdivided_rectangle_matches_quad_and_keeps_all_edges(self):
+        corners = np.array([[0, 0], [30, 0], [30, 20], [0, 20]])
+        points = np.vstack([a+(b-a)*t for a, b in zip(corners, np.roll(corners, -1, axis=0))
+                            for t in (0., .2, .5, .8)]+[corners[0]])
+        result = canonicalize(vectors(lines=list(zip(points[:-1], points[1:]))))
+        rectangle = next(g for g in result["geometries"] if g["geometry_type"] == "RECTANGLE")
+        expected = fit_rectangle(np.vstack([corners, corners[0]]))
+        self.assertEqual(len(rectangle["source_edge_ids"]), 16)
+        self.assertEqual(len(result["topology"]["source_edges"]), 16)
+        np.testing.assert_allclose(rectangle["native"]["parameters"]["corners"], expected["parameters"]["corners"])
+
+    def test_disconnected_parallel_lines_and_non_affine_transforms_are_not_merged(self):
+        result = canonicalize(vectors(lines=[[[0, 0], [5, 0]], [[6, 0], [10, 0]], [[0, 2], [5, 2]]]))
+        self.assertEqual(len([g for g in result["geometries"] if g["geometry_type"] == "LINE"]), 3)
+        self.assertFalse(any(len(g["source_edge_ids"]) > 1 for g in result["geometries"]))
+        data = vectors(lines=[[[0, 0], [10, 0]]])
+        data["frame"]["pdf_metadata"]["native_to_page"]["matrix"][2][0] = .01
+        with self.assertRaisesRegex(ValueError, "similarity"):
+            canonicalize(data)
+
+    def test_nonconverged_radial_optimization_is_not_an_accepted_arc(self):
+        angles = np.linspace(0, math.pi/2, 14)
+        points = 80*np.c_[np.cos(angles), np.sin(angles)]
+        with patch.dict("floorplan_change.geometry_canonicalization.RULE",
+                        {"circle_optimizer_max_evaluations": 1}):
+            result = fit_circular_arc(points)
+        self.assertEqual(result["status"], "UNRESOLVED")
+        self.assertIn("RADIAL_OPTIMIZATION_FAILED", result["reasons"])
+        self.assertFalse(result["optimization"]["success"])
 
 
 if __name__ == "__main__":

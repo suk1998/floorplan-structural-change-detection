@@ -12,6 +12,20 @@ Target에서 **대상 건축물의 외곽을 ROI로 선택한 뒤**, 공통 부�
 
 전체 진행 경위와 공간명 심볼 실험·온톨로지 연결 검토는 [개발 및 연구 기록](docs/FSCD_PROJECT_PROGRESS_AND_SPACE_SYMBOLS_2026-12-02.md)을 참조하세요.
 
+### 연구용 복합 기하 관계 분석
+
+[Composite Geometric Pattern Analysis v1](floorplan_change/composite_geometry.py)은 기존 Canonicalization 1.1을 변경하지 않고 36개 Anchor·108개 범위의 정규화 기하 사이 관계를 관측합니다.
+61,293개 Node와 111,044개 국소 관계를 보존하고, 원호–선분/사각형 경계와 평행 rail·frame의 상대 특징을 기록합니다.
+기존에는 누락됐던 사각형 표현의 문짝 지지는 확인했지만, 작은 원호의 조합 폭증은 해결하지 못했습니다.
+61,576개 대안을 9,087개 family 아래서 공유 참조하는 것은 무손실 표현이며 객체 후보를 정확하게 축소했다는 뜻이 아닙니다.
+직접 관련 회귀 50개와 기존 파일 3,156개의 해시 불변성을 확인했습니다. 객체 정답률·Grounding·변경 탐지·고객 UI는 이번 연구 범위가 아닙니다.
+수치와 한계는 [전체 보고서 15.7절](docs/FSCD_COMPLETE_TECHNICAL_REPORT_2026-12-03.md#157-복합-기하-관계-분석-v1)에 정리했습니다. 원본 좌표가 포함된 상세 보고서와 결과 이미지는 계속 공개 제외합니다.
+
+후속 [Scale-aware Discrimination v1.1](floorplan_change/scale_aware_geometry.py)은 같은 가설을 유지하면서 상대 접촉과 네 가지 결합 끝점 대응을 비교합니다.
+사전 고정한 7개 τ의 sensitivity study에서 표시용 조건의 radial 관계 유지 수는 57,691개 중 48개였고, 고유 지지 23개를 육안 검토했습니다.
+이는 객체 정확도나 확정된 운영 임계값이 아닙니다. 더 엄격한 조건에서는 유효 지지도 탈락하고, 같은 원호의 복수 경계 대안도 남습니다.
+관련 회귀 60개와 64,802개 기존 파일의 불변성을 확인했습니다. [전체 보고서 15.8절](docs/FSCD_COMPLETE_TECHNICAL_REPORT_2026-12-03.md#158-크기-기반-복합-기하-판별-v11)을 참조하세요.
+
 ## 실행
 
 ```powershell
@@ -188,7 +202,7 @@ python -m floorplan_change.space_symbol_ontology "target_library_matches.json" "
 
 [Symbol-guided Geometric Parsing v1](docs/FSCD_SYMBOL_GUIDED_GEOMETRIC_PARSING_V1_2026-12-03.md)은 84A 승인도·실시도의 기존 원형 검토 후보 36개를 Anchor로 삼아 원본 PDF 벡터를 2r·4r·8r에서 독립 탐색한 실험입니다. 108개 탐색과 36개 확대 이미지·육안 기록을 저장했습니다. 주변 문짝·프레임·트랙 일부는 후보에 포함되지만, 벽·치수선·설비가 많이 섞이고 실제 객체 전체의 검출·대응은 미확정입니다. 실시도 2r 미생성 3건과 짧은 선분으로 표현된 문 원호의 미회복을 별도로 기록했습니다. 기존 Map·인식·Library·Ontology·고객 UI를 변경하지 않으며 Grounding이나 변경 탐지를 수행하지 않습니다.
 
-[Geometry Canonicalization v1](docs/FSCD_GEOMETRY_CANONICALIZATION_V1_2026-12-03.md)은 기존 36개 Anchor·108개 국소 관측의 원시 벡터를 유지한 채 직선·원호·사각형의 공통 Native/PDF 모델을 추가합니다. 실시도 C4의 13개 선분은 반지름 67.0553 Native px, 회전각 89.8681°, 최대 반경 오차 0.213616 Native px의 원호 가설로 정규화됐습니다. Polyline 추가 원호는 총 2개, 복수 선분 통합 모델은 9,387개, 사각형 모델은 467개입니다. 미해결 관측과 복수 가설, 원본 edge·분기·교차 근거를 보존합니다. 이는 수학적 정규화 실험이며 실제 객체 식별·Grounding·변경 탐지나 고객 UI 변경이 아닙니다.
+[Geometry Canonicalization v1](docs/FSCD_GEOMETRY_CANONICALIZATION_V1_2026-12-03.md)은 기존 36개 Anchor·108개 국소 관측의 원시 벡터를 유지한 채 직선·원호·사각형의 공통 Native/PDF 모델을 추가합니다. 초기 실험 결과는 그대로 보존했습니다. [수학적 보완 보고서](docs/FSCD_GEOMETRY_CANONICALIZATION_V1_REFINEMENT_2026-12-03.md)(원본 위치를 포함한 로컬 문서)의 규칙 1.1은 기존 `fit_arc`를 초기값으로 재사용하고 Bézier·Polyline 모두 원호 길이 가중 방사 거리 오차를 최소화합니다. 중복 공선 분할점에 대한 일관성과 분할 사각형을 검증했으며, C4의 13선분은 반지름 67.0195 Native px, 회전각 89.8091°, 최대 반경 오차 0.129699 Native px로 표현됩니다. 두 도면 총 Polyline 원호 2개, 복수 선분 통합 직선 9,387개, 사각형 470개입니다. 추가 사각형 3개는 작은 채움 외곽선이며 건축 객체 검출 향상이 아닙니다. 관련 회귀 41개와 전체 61,293개 모델의 수학 감사·보호 파일 3,072개의 불변성을 확인했습니다. 기존 심볼·Map·Ontology·고객 UI는 변경하지 않았습니다.
 
 ## 설정과 좌표
 
