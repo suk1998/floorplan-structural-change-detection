@@ -15,9 +15,11 @@ comparison_output/
 .ruff_cache/
 *.pth
 *.pdparams
+*.pdiparams
 *.onnx
 *.safetensors
 *.log
+**/.streamlit/secrets.toml
 source_drawings/
 GT/
 test_images/

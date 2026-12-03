@@ -1,6 +1,11 @@
 """Run: python -m streamlit run app.py"""
 from pathlib import Path
+from contextlib import nullcontext
 import hashlib
+import logging
+import os
+from threading import Lock
+from urllib.error import URLError
 import cv2
 import streamlit as st
 from floorplan_change import Config
@@ -10,6 +15,17 @@ from floorplan_change.ui.roi_editor import roi_editor
 from floorplan_change.ui.customer_pipeline import run_customer_comparison
 from floorplan_change.ui.event_view import customer_rows, display_description, export_csv, raster_customer_events, render_events
 from floorplan_change.ui.event_component import CSS as VIEW_CSS, HTML as VIEW_HTML, JS as VIEW_JS, event_viewer
+
+
+CLOUD_DEPLOYMENT = os.environ.get("FSCD_CLOUD_DEPLOYMENT") == "1"
+
+
+@st.cache_resource(show_spinner=False, max_entries=1)
+def cloud_comparison_lock():
+    from floorplan_change.cloud_deployment import ensure_cloud_models
+
+    ensure_cloud_models()
+    return Lock()
 
 
 def rectangle_points(value):
@@ -37,7 +53,20 @@ st.set_page_config(page_title="건축물 변경 비교", layout="wide", initial_
 viewer = st.components.v2.component("fscd_event_viewer", html=VIEW_HTML, css=VIEW_CSS, js=VIEW_JS)
 st.title("건축물 변경 비교")
 st.caption("대상 건축물의 외곽을 ROI로 선택한 뒤 그 안에서만 변경을 찾습니다. ROI 밖의 치수선·표제란·다른 도면은 제외합니다.")
-sample = st.sidebar.checkbox("프로젝트 샘플 PDF 사용", value=False)
+comparison_lock = None
+if CLOUD_DEPLOYMENT:
+    st.warning("공개 실험 앱입니다. 업로드한 자료는 미국의 Streamlit 서버에서 처리됩니다. "
+               "기밀·개인정보가 포함된 도면은 업로드하지 마세요. 파일당 최대 20 MB입니다.")
+    st.caption("기존 PP-OCRv6 영어·중국어 중심 모델을 사용하며 한글 인식은 보장하지 않습니다. "
+               "동시에 한 건씩 비교하며, 대형 도면의 메모리·처리 시간은 보장하지 않습니다.")
+    try:
+        with st.spinner("공식 OCR 모델을 준비하고 SHA-256을 확인합니다. 최초 실행에는 다운로드가 필요합니다."):
+            comparison_lock = cloud_comparison_lock()
+    except (OSError, ValueError, URLError) as exc:
+        logging.getLogger(__name__).exception("Cloud OCR model provisioning failed")
+        st.error(f"OCR 모델 준비 실패: {exc}")
+        st.stop()
+sample = False if CLOUD_DEPLOYMENT else st.sidebar.checkbox("프로젝트 샘플 PDF 사용", value=False)
 if sample:
     try:
         sources = sample_sources(Path(__file__).resolve().parent)
@@ -95,11 +124,11 @@ try:
         st.session_state.pop("result", None)
         st.session_state.pop("page_results", None)
     st.session_state["render_scales"] = render_scales
-    @st.cache_data(show_spinner=False, max_entries=4)
     def raster(data, name, page, scale, role):
         return load_frame_bytes(data, name, role, page, scale)
 
-    ref_frame, target_frame = [raster(data, name, page, scale, role)
+    load_raster = raster if CLOUD_DEPLOYMENT else st.cache_data(show_spinner=False, max_entries=4)(raster)
+    ref_frame, target_frame = [load_raster(data, name, page, scale, role)
                               for (name, data), page, scale, role in zip(
                                   sources, pages, render_scales, ("REFERENCE", "TARGET"))]
     ref_image, target_image = ref_frame.image, target_frame.image
@@ -180,7 +209,8 @@ if st.sidebar.button("Compare", type="primary", disabled=not bool(st.session_sta
     st.session_state.pop("compare_error", None)
     try:
         with st.spinner("선택한 건축물을 정렬하고 ROI 안의 변경을 찾고 있습니다…"):
-            st.session_state.result = run_customer_comparison(ref_frame, target_frame, config, sources)
+            with comparison_lock if comparison_lock is not None else nullcontext():
+                st.session_state.result = run_customer_comparison(ref_frame, target_frame, config, sources)
             st.session_state.fingerprint = fingerprint
             page_results[pair_key] = {"fingerprint": fingerprint, "result": st.session_state.result}
         st.rerun()

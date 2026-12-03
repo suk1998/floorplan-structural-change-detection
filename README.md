@@ -24,11 +24,42 @@ PP-OCR 실행에는
 `python -m pip install -r requirements-ppocr-research-cpu.txt`를 사용합니다.
 PP-OCRv6 경로는 PaddleOCR 3.x의 `predict()` API와 로컬 모델 가중치를 요구합니다.
 PaddleOCR 2.x는 기본 PP-OCRv4로 대체하지 않고 호환성 오류 상태로 안내합니다.
-모델이 없으면 자동 다운로드하지 않습니다.
+로컬 기본 진입점은 모델이 없으면 자동 다운로드하지 않습니다. Cloud 전용 진입점의 명시적 모델 설치는 아래와 같습니다.
 검증되지 않은 정합에서는 기존 Raster 결과만 표시합니다. Geometry·Native Vector 협력은 연구용입니다.
 생성형 OCR은 사용하지 않습니다.
 별도 `run_roi_ocr()`는 선택적으로 `pytesseract`와 로컬 Tesseract를 사용하며
 PP-OCR과는 다른 경로입니다.
+
+### Streamlit Community Cloud 배포 준비
+
+**현재 상태:** 로그인과 PyMuPDF 라이선스 결정을 보류하여 준비 코드만 공개합니다. Cloud 앱 생성·실제 서버 배포는 하지 않았습니다.
+
+- 저장소: `suk1998/floorplan-structural-change-detection`, 브랜치: `main`.
+- Main file path: `deploy/streamlit_app.py`, Advanced settings의 Python: **3.12**.
+- Cloud는 진입점 옆 [전용 의존성](deploy/requirements.txt)을 사용합니다. 기본 Raster 의존성과 분리하고 PaddleOCR/Paddle/PaddleX/Streamlit 버전을 고정합니다.
+- PaddleX가 요구하는 `opencv-contrib-python`만 설치하여 `opencv-python`과의 중복 설치를 피합니다. Linux 공유 라이브러리는 [packages.txt](packages.txt)에 있습니다.
+- 최초 실행 시 [모델 준비 코드](floorplan_change/cloud_deployment.py)가 공식 Hugging Face의 고정 revision에서 기존 v6 모델 파일 6개(합계 약 133 MiB)를 다운로드합니다. 크기와 SHA-256을 모두 검증한 뒤 모델별 디렉터리를 원자적으로 설치합니다. 기존 로컬 모델과 공식 파일의 해시 일치를 확인했습니다.
+- 정상 모델은 프로세스에서 한 번 검증하여 재사용합니다. 불완전·손상 모델이나 네트워크 오류는 화면과 로그에 표시하고 중단합니다. 기존 모델은 덮어쓰지 않습니다. 모델 준비 상태 캐시는 가중치 경로·비교 잠금만 공유하며 OCR reader 자체는 기존처럼 비교마다 생성합니다.
+- Cloud에서는 비교를 프로세스당 한 건씩 실행하고 업로드 렌더의 전역 `st.cache_data`를 사용하지 않습니다. 파일·결과는 세션 상태와 처리 메모리에 남을 수 있습니다. 영구 저장소로 업로드를 쓰지는 않지만 플랫폼의 보존·보안 정책까지 보장하지 않습니다.
+- 파일당 업로드 상한은 **20 MB**입니다. 비공개 프로젝트 샘플 옵션은 숨깁니다. 알고리즘·렌더 배율·인식 임계값·연구 UI는 변경하지 않습니다.
+- 업로드는 **미국의 Streamlit 서버**에서 처리됩니다. 기밀·개인정보가 포함된 도면은 업로드하지 마세요. OCR은 서버의 CPU에서 실행하며 외부 OCR API로 도면을 전송하지 않습니다. 기존 v6 인식 모델은 영어·중국어 중심으로 한글 판독을 보장하지 않습니다.
+- 모델 저장 용량은 추론 RAM 사용량이 아닙니다. 실제 Cloud 빌드·자원 적합성·합성 입력 OCR 실행은 배포 후 별도 검증해야 하며, UI 표시만으로 OCR 성공을 주장하지 않습니다.
+- Secrets가 필요하면 Cloud 설정에 입력하며 `**/.streamlit/secrets.toml`은 Git에서 제외합니다. 현재 공개 모델 다운로드에는 토큰이 필요하지 않습니다.
+
+모델 출처와 라이선스 표기:
+[검출 모델](https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det/tree/8e0f56fb2ef86b461d99cfc7ac5c137738985f61),
+[인식 모델](https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/tree/e5a92bcbc5cc1b494628e458d267778f0704fd7c).
+두 공식 모델 카드의 라이선스는 Apache-2.0입니다. 가중치를 이 저장소에 재배포하지 않습니다.
+이는 전체 앱의 라이선스 검토를 대신하지 않습니다. 특히 기존 PyMuPDF는 [AGPL/상용 이중 라이선스](https://pymupdf.readthedocs.io/en/latest/about.html#license-and-copyright)이며 [제작사의 서버 앱 안내](https://artifex.com/licensing)에 따른 소스 제공 등 적용 조건을 확인해야 합니다. 저장소 공개 자체는 라이선스 부여가 아니며 이 변경은 프로젝트 라이선스를 임의로 지정하지 않습니다.
+
+로컬에서 Cloud 구성을 점검하려면 별도 Python 3.12 환경에 `deploy\requirements.txt`를 설치하고 저장소 루트에서 `python -m streamlit run deploy\streamlit_app.py`를 실행합니다. 기본 로컬 실행은 계속 `app.py`를 사용합니다.
+
+배포 준비 검증(기존 공개 검증 기록과 별도):
+
+- `python -m unittest tests.test_cloud_deployment tests.test_ui tests.test_stage10_customer -q`: 모델 설치·실패 보존·Cloud 초기 화면과 실제 업로드 렌더·기존 UI 및 고객 파이프라인 관련 **28개 테스트 통과**.
+- Windows/Python 3.12에서 비공개 도면 없이 공식 모델 6개 파일을 새 임시 폴더에 실제 다운로드·검증하고, 기존 설정의 CPU OCR로 합성 이미지 `WD 2` 판독을 확인했습니다. 임시 모델은 정리했습니다.
+- Linux/Python 3.12 wheel 대상으로 의존성 dry-run 해결을 확인했습니다. 단, 실행 호스트가 Windows라 환경 마커 검증까지 Linux에서 완료한 것은 아닙니다.
+- 실제 Linux 설치·Cloud 빌드·Cloud 메모리·다중 사용자 부하·원격 OCR은 미검증입니다. 기존 전체 테스트의 알려진 실패 1건을 이번에 해결했다고 주장하지 않습니다.
 
 왼쪽 메뉴에서 Ref와 Target에 PNG/JPEG/BMP/TIFF 또는 PDF를 선택합니다. 두 도면을 나란히 확인하고 Target의 ROI를 선택한 후 **Compare**를 누릅니다. 같은 화면에 비교 결과와 변경 목록이 나타납니다. ROI를 다시 바꾸려면 **비교 영역 다시 선택**을 누릅니다. ROI를 선택하지 않으면 비교할 수 없습니다. PDF는 각 페이지를 선택할 수 있습니다. 샘플도 고정 ROI를 자동 적용하지 않습니다.
 

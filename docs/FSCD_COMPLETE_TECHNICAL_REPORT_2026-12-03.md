@@ -236,7 +236,7 @@ OCR 차이 후보가 raw/retained Raster를 조회하고, 물리·문자 불확�
 
 UI는 파일·페이지 선택, Target 사각형 ROI, 비교, 양쪽 번호·한국어 목록, Target PNG/CSV를 제공한다. 페이지 쌍과 ROI별 결과를 구분하며 입력·ROI 변경 시 결과와 다운로드를 무효화한다.
 
-검증된 정합에서 CPU 로컬 PP-OCRv6의 PaddleOCR 3.x `predict()` API를 사용한다. 모델이 없으면 자동 다운로드하지 않고 상태를 알린다. PaddleOCR 2.x를 기본 모델로 조용히 대체하지 않는다. Native Text는 지원되는 PDF 쌍에서 조건부로 사용한다.
+검증된 정합에서 CPU 로컬 PP-OCRv6의 PaddleOCR 3.x `predict()` API를 사용한다. 기본 로컬 진입점은 모델이 없으면 자동 다운로드하지 않고 상태를 알린다. 별도 Cloud 진입점은 기존 모델의 공식 고정 revision을 명시적으로 내려받아 크기·SHA-256을 검증한다. [배포 구성 및 한계](../README.md#streamlit-community-cloud-배포-준비)를 참조한다. PaddleOCR 2.x를 기본 모델로 조용히 대체하지 않는다. Native Text는 지원되는 PDF 쌍에서 조건부로 사용한다.
 
 목록에는 최대 50개를 표시하지만 전체 retained/검토 결과는 내보낸다. Reference 파랑, Target 빨강이며 `PROJECTED` 위치를 실제 관측으로 표현하지 않는다.
 
