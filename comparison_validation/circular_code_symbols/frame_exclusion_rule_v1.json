@@ -1,0 +1,19 @@
+{
+  "version": "circular_frame_exclusion_rule/1",
+  "fixed_before_scoring": true,
+  "scope": "Exclude only circle-stroke and central-divider regions inside the unchanged rectangular crop. Keep other strokes and outside-circle corners.",
+  "circle": "Re-render the original four PDF Bezier curves with their original stroke width, cap, join, color, opacity and dashes. Validate their frame against the original center and half-extents.",
+  "divider": "Find horizontal stroked PDF segments spanning the diameter within half the larger circle/segment stroke width of the center. Prefer endpoints nearest the circle frame, then nearest center, then path/item order. Clip the selected segment to the diameter. Do not follow or remove its external continuation.",
+  "divider_when_absent": "Render a hypothetical horizontal diameter at the circle center using the circle stroke style. This defines the same central exclusion rule even when no divider is observed.",
+  "coordinate_equality_tolerance_pdf_points": 0.0001,
+  "raster_support": "Use the identical PyMuPDF renderer, native scale and absolute pixel origin. Exclude every nonwhite pixel of the isolated stroke rendering. No dilation, erosion, intensity tuning or optimized band width.",
+  "antialiasing": {"graphics": 8, "text": 8, "graphics_min_line_width": 0.0},
+  "normalization": "Apply the original floor/ceil full crop, round(center_y) split and INTER_NEAREST 64x32 transform to the mask. No ink-based crop.",
+  "correlation": "Uncentered normalized correlation on the intersection of input and template masks at each of the original 49 shifts. No aspect penalty.",
+  "query_padding": "Retain the baseline zero-ink padding of 3 pixels as valid white background. This ensures an all-valid mask reproduces the original operation. Also record observed versus padding common-pixel counts.",
+  "undefined_correlation": "No common pixels or zero input/template energy produces no score, not zero similarity. Preserve rejected samples, reasons and diagnostics.",
+  "diagnostics": "Record all 49 shifts for every input/template pair: common and observed common pixels, input/template ink sums, squared energies, dot product and score. Invalid scores are NaN in NPZ and null in JSON.",
+  "ranking": "Keep maximum sample score per component value, independent component ranks, min(type,number) combination, lexical tie order and the original catalog metadata.",
+  "prohibited": ["sample addition", "acceptance threshold", "mask width optimization", "weights", "OCR", "external-stroke tracking or removal", "ontology modification", "production pipeline modification"],
+  "interpretation": "Joint circle-frame and central-divider exclusion effect, not an isolated causal test of arcs alone."
+}

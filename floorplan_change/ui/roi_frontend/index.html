@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* {box-sizing:border-box}
+body {margin:0;font:14px system-ui,sans-serif;color:var(--text,#25334a);background:var(--background,#fff)}
+.toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 0}
+button,select {font:inherit;padding:7px 12px;border:1px solid #b7c2cd;border-radius:6px;background:var(--background,#fff);color:inherit;cursor:pointer}
+button[aria-pressed="true"],#finish {border-color:#24866c;color:#14644f;background:#e7f6ef}
+button:disabled {opacity:.4;cursor:default}
+#viewport {overflow:auto;max-height:720px;border:1px solid #b7c2cd;border-radius:6px;background:#edf1f4}
+canvas {display:block;cursor:crosshair;touch-action:none}
+#status {padding:9px 1px;min-height:38px;line-height:1.5}
+.help {color:var(--text,#425269);font-size:13px;padding:0 1px 8px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="viewport"><canvas id="drawing" aria-label="Target 건축물 ROI 선택" tabindex="0"></canvas></div>
+<div class="toolbar" role="toolbar" aria-label="건축물 영역 선택 도구">
+ <span>사각형 ROI</span>
+ <button id="clear">선택 지우기</button>
+ <label>확대 <select id="zoom" aria-label="도면 확대"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+</div>
+<div class="help">드래그하여 사각형을 선택합니다. 선택 영역 안을 드래그하면 이동하고 모서리를 드래그하면 크기를 조절합니다.</div>
+<div id="status" role="status" aria-live="polite">Target 이미지를 불러오는 중입니다.</div>
+<script>
+// Streamlit component protocol v1. Only normalized points are returned.
+const canvas = document.getElementById("drawing"), ctx = canvas.getContext("2d");
+const viewport = document.getElementById("viewport"), status = document.getElementById("status");
+const img = new Image();
+let points = [], committed = false, editing = false, mode = "rectangle", start = null, hover = null, drag = null;
+let imageId = null, source = null, width = 1, height = 1, lastHeight = 0, eventCounter = 0;
+function send(type, fields={}) {
+  window.parent.postMessage({isStreamlitMessage:true,type,...fields},"*");
+}
+function publish(state) {
+  send("streamlit:setComponentValue",{dataType:"json",
+    value:{image_id:imageId,state,points:state==="complete"?points:null,
+      event_id:Date.now()+"-"+(++eventCounter)+"-"+Math.random().toString(36).slice(2)}});
+}
+function sizeFrame() {
+  const next = Math.ceil(document.body.scrollHeight);
+  if (next!==lastHeight) {lastHeight=next;send("streamlit:setFrameHeight",{height:next});}
+}
+function resize() {
+  if (!img.naturalWidth || viewport.clientWidth<4) return;
+  width = Math.max(1,viewport.clientWidth-2)*Number(document.getElementById("zoom").value);
+  height = width*img.naturalHeight/img.naturalWidth;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width*dpr);canvas.height = Math.round(height*dpr);
+  canvas.style.width=width+"px";canvas.style.height=height+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);draw();sizeFrame();
+}
+function path(close=false) {
+  if (!points.length) return;
+  ctx.moveTo(points[0][0]*width,points[0][1]*height);
+  for (const [x,y] of points.slice(1)) ctx.lineTo(x*width,y*height);
+  if (close) ctx.closePath();
+}
+function draw() {
+  if (!img.naturalWidth) return;
+  ctx.clearRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);
+  if (committed && points.length>=3) {
+    ctx.beginPath();ctx.rect(0,0,width,height);path(true);
+    ctx.fillStyle="rgba(70,80,95,.55)";ctx.fill("evenodd");
+  }
+  if (points.length) {
+    ctx.beginPath();path(committed || mode==="rectangle");
+    if (!committed && mode==="polygon" && hover) ctx.lineTo(hover[0]*width,hover[1]*height);
+    ctx.strokeStyle="#008d69";ctx.lineWidth=2;ctx.stroke();
+    for (const [x,y] of points) {
+      ctx.beginPath();ctx.arc(x*width,y*height,4,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();ctx.stroke();
+    }
+  }
+  status.textContent=committed?"선택 완료 · 밝게 보이는 건축물 영역만 비교합니다.":
+    points.length?"사각형을 조절하고 있습니다.":
+    "대상 건축물의 영역을 선택하세요. ROI 선택 전에는 비교를 실행하지 않습니다.";
+}
+function begin() {
+  if (!editing) {editing=true;committed=false;publish("editing");}
+}
+function position(event) {
+  const rect=canvas.getBoundingClientRect();
+  return [Math.min(1,Math.max(0,(event.clientX-rect.left)/rect.width)),
+          Math.min(1,Math.max(0,(event.clientY-rect.top)/rect.height))];
+}
+function finish() {
+  if (points.length<3) return;
+  committed=true;editing=false;hover=null;start=null;draw();publish("complete");
+}
+function clear() {points=[];committed=false;editing=false;start=null;hover=null;draw();publish("cleared");}
+canvas.addEventListener("pointerdown",event=>{
+  if (event.button!==0) return;
+  event.preventDefault();canvas.focus();
+  const point=position(event);
+  drag=null;
+  if (committed && points.length===4) {
+    const corner=points.findIndex(p=>Math.hypot((p[0]-point[0])*width,(p[1]-point[1])*height)<12);
+    if (corner>=0) drag={kind:"resize",anchor:points[(corner+2)%4]};
+    else if (point[0]>=points[0][0] && point[0]<=points[2][0] && point[1]>=points[0][1] && point[1]<=points[2][1])
+      drag={kind:"move",origin:point,original:points.map(p=>p.slice())};
+  }
+  begin();
+  start=point;
+  if (!drag) points=[point,point,point,point];
+  canvas.setPointerCapture(event.pointerId);
+  draw();
+});
+canvas.addEventListener("pointermove",event=>{
+  hover=position(event);
+  if (start) {
+    if (drag && drag.kind==="move") {
+      const original=drag.original;
+      const dx=Math.max(-original[0][0],Math.min(1-original[2][0],hover[0]-start[0]));
+      const dy=Math.max(-original[0][1],Math.min(1-original[2][1],hover[1]-start[1]));
+      points=original.map(p=>[p[0]+dx,p[1]+dy]);
+    } else {
+      const anchor=drag ? drag.anchor : start;
+      const x1=Math.min(anchor[0],hover[0]), y1=Math.min(anchor[1],hover[1]);
+      const x2=Math.max(anchor[0],hover[0]), y2=Math.max(anchor[1],hover[1]);
+      points=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];
+    }
+  }
+  if (editing) draw();
+});
+canvas.addEventListener("pointerup",event=>{
+  if (!start) return;
+  const area=(points[2][0]-points[0][0])*(points[2][1]-points[0][1]);
+  start=null;
+  drag=null;
+  if (area>0) finish();else clear();
+});
+canvas.addEventListener("pointercancel",()=>{if(start) clear();});
+document.getElementById("clear").onclick=clear;
+document.getElementById("zoom").onchange=resize;
+canvas.addEventListener("keydown",event=>{
+  if (event.key==="Escape") clear();
+  if (event.key==="Enter" && points.length>=3) finish();
+});
+window.addEventListener("message",event=>{
+  if (event.source!==window.parent || event.data?.type!=="streamlit:render") return;
+  const args=event.data.args;
+  if (event.data.theme) {
+    document.documentElement.style.setProperty("--background",event.data.theme.backgroundColor);
+    document.documentElement.style.setProperty("--text",event.data.theme.textColor);
+  }
+  if (args.image_id!==imageId) {
+    imageId=args.image_id;points=args.points || [];committed=points.length>=3;editing=false;start=null;
+  }
+  // The canvas owns draft/committed points while mounted. Python render messages
+  // can lag by one event and must not erase a just-completed replacement ROI.
+  if (source!==args.image) {source=args.image;img.src=source;}else resize();
+});
+img.onload=resize;
+new ResizeObserver(resize).observe(viewport);
+send("streamlit:componentReady",{apiVersion:1});
+send("streamlit:setFrameHeight",{height:150});
+</script>
+</body>
+</html>

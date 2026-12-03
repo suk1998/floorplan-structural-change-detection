@@ -1,0 +1,60 @@
+{
+  "status": "VALIDATED_WITH_KNOWN_PREEXISTING_TEST_FAILURE",
+  "scope": "PUBLIC_TRACKED_FILES_ONLY_SNAPSHOT_PLUS_LOCAL_TEMPLATE_EQUIVALENCE",
+  "template_equivalence": {
+    "normalized_templates_exact": 54,
+    "normalized_circular_masks_exact": 36,
+    "masked_template_pairs_all_49_shift_diagnostics_exact": 648,
+    "full_frame_matching_observations_exact_except_public_sample_ids_and_provenance": 530,
+    "space_observations": 266,
+    "circular_observations": 264,
+    "drawing_count": 6,
+    "original_libraries_and_pdfs_unchanged": true,
+    "whole_historical_output_byte_identity": "NOT_CLAIMED",
+    "source_drawing_provenance_reproduction": "REQUIRES_NON_DISTRIBUTED_ORIGINALS"
+  },
+  "local_change_regression": {
+    "tests_run": 65,
+    "passed": 65,
+    "failures": 0,
+    "errors": 0
+  },
+  "public_snapshot_python_regression": {
+    "tests_run": 349,
+    "passed": 336,
+    "skipped": 12,
+    "failures": 1,
+    "errors": 0,
+    "skip_reason": "NON_DISTRIBUTED_PRIVATE_OBSERVATIONS_MAPS_AND_REVIEW_INPUTS",
+    "known_preexisting_failure": {
+      "test": "test_stage06_algorithm_selection.AlgorithmSelectionTests.test_production_and_ppocr_research_dependencies_are_separate",
+      "reason": "Static audit includes the existing optional function-local paddleocr import in boxed_label_observation.py.",
+      "reproduced_in_original_workspace": true,
+      "hidden_or_skipped": false
+    }
+  },
+  "public_default_library_and_customer_import_smoke": "PASSED",
+  "frontend_node_tests": "NOT_RUN_NODE_NOT_FOUND_ON_PATH",
+  "historical_case_review_replay": {
+    "status": "BLOCKED_BEFORE_RELOCATED_PRIVATE_WINDOW_IS_READ",
+    "reason": "Existing validate_inputs() reports a Raster baseline mismatch.",
+    "observed_counts": {
+      "change_regions": 22,
+      "raw_changed_pixels": 1255,
+      "retained_changed_pixels": 980,
+      "suppressed_regions": 102
+    },
+    "historical_baseline_reproduction": "NOT_CLAIMED",
+    "cause_or_remediation": "NOT_INVESTIGATED_IN_THIS_PUBLICATION_TASK"
+  },
+  "new_python_module_syntax": "PASSED",
+  "pylance_changed_library_modules": "NO_ERROR_DIAGNOSTICS",
+  "publication_policy": {
+    "raw_pdf_crops_coordinates_and_private_review_images": "NOT_DISTRIBUTED",
+    "original_symbol_libraries": "UNCHANGED_LOCAL_ONLY",
+    "public_normalized_symbol_templates": "DISTRIBUTED",
+    "historical_private_reports_and_session_bound_auxiliary_scripts": "LOCAL_ONLY",
+    "model_weights_environments_caches_and_credentials": "NOT_DISTRIBUTED",
+    "new_license_selected": false
+  }
+}

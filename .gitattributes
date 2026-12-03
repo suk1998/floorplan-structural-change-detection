@@ -1,0 +1,3 @@
+# Provenance hashes refer to exact serialized asset bytes.
+*.json -text
+*.ttl -text

@@ -1,0 +1,7 @@
+﻿drawing,page,frames,map_symbols,low_similarity,no_candidate,reviewed_spaces,reviewed_correct_at_threshold,reviewed_unresolved_or_wrong,other_observations,other_above_threshold,other_review_scope
+84a-reference,4,45,14,21,10,14,14,0,31,0,NOT_EXHAUSTIVELY_LABELED
+84a-target,4,39,13,25,1,13,13,0,26,0,REVIEWED_NONSPACE
+84b-reference,5,52,14,25,13,14,14,0,38,0,REVIEWED_NONSPACE
+84b-target,5,45,14,26,5,14,14,0,31,0,REVIEWED_NONSPACE
+84c-reference,6,45,14,21,10,14,14,0,31,0,REVIEWED_NONSPACE
+84c-target,6,40,14,22,4,14,14,0,26,0,REVIEWED_NONSPACE

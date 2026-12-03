@@ -1,0 +1,21 @@
+{
+  "version": "geometry_canonicalization/1",
+  "endpoint_tolerance_pdf_pt": 0.1,
+  "line_max_error_pdf_pt": 0.1,
+  "line_join_angle_degrees": 1.0,
+  "arc_max_radial_error_pdf_pt": 0.25,
+  "arc_normalized_rms_max": 0.005,
+  "arc_curvature_cv_max": 0.2,
+  "arc_min_sweep_degrees": 30.0,
+  "arc_max_sweep_degrees": 360.001,
+  "polyline_arc_min_segments": 4,
+  "polyline_arc_max_turn_degrees": 45.0,
+  "circle_design_condition_max": 1000000.0,
+  "rectangle_angle_error_degrees": 1.0,
+  "curve_fit_samples": 25,
+  "curve_error_samples": 129,
+  "intersection_grid_pdf_pt": 8.0,
+  "numerical_epsilon_pdf_pt": 1e-07,
+  "hypotheses_are_objects": false,
+  "topology": "SOURCE_EDGES_AND_CONTACTS_RETAINED_NOT_REPLACED_BY_MODELS"
+}

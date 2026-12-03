@@ -1,0 +1,66 @@
+{
+  "status": "REVIEW_ONLY_NOT_RECOGNITION_CONFIRMATION_OR_GROUNDING",
+  "drawings": {
+    "84a-reference": {
+      "observations": 89,
+      "space_observations": 45,
+      "circular_observations": 44,
+      "space_review_candidates": 14,
+      "circular_review_candidates": 18,
+      "other_observations": 57
+    },
+    "84a-target": {
+      "observations": 83,
+      "space_observations": 39,
+      "circular_observations": 44,
+      "space_review_candidates": 13,
+      "circular_review_candidates": 18,
+      "other_observations": 52
+    },
+    "84b-reference": {
+      "observations": 96,
+      "space_observations": 52,
+      "circular_observations": 44,
+      "space_review_candidates": 14,
+      "circular_review_candidates": 18,
+      "other_observations": 64
+    },
+    "84b-target": {
+      "observations": 89,
+      "space_observations": 45,
+      "circular_observations": 44,
+      "space_review_candidates": 14,
+      "circular_review_candidates": 18,
+      "other_observations": 57
+    },
+    "84c-reference": {
+      "observations": 89,
+      "space_observations": 45,
+      "circular_observations": 44,
+      "space_review_candidates": 14,
+      "circular_review_candidates": 18,
+      "other_observations": 57
+    },
+    "84c-target": {
+      "observations": 84,
+      "space_observations": 40,
+      "circular_observations": 44,
+      "space_review_candidates": 14,
+      "circular_review_candidates": 18,
+      "other_observations": 52
+    }
+  },
+  "total": {
+    "observations": 530,
+    "space_observations": 266,
+    "circular_observations": 264,
+    "space_review_candidates": 83,
+    "circular_review_candidates": 108,
+    "other_observations": 339
+  },
+  "visualization": {
+    "space_names": "BLUE",
+    "circular_codes": "GREEN",
+    "scope": "EXISTING_REVIEW_CANDIDATES_ONLY"
+  }
+}

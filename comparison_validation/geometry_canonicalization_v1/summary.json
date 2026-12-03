@@ -1,0 +1,110 @@
+{
+  "drawings": {
+    "84a-reference": {
+      "original_primitives": 10799,
+      "original_cubic_count": 3607,
+      "original_legacy_arc_hypotheses": 3229,
+      "canonical_type_counts": {
+        "LINE": 5976,
+        "RECTANGLE": 197,
+        "CIRCULAR_ARC": 3390
+      },
+      "canonical_cubic_arcs": 3390,
+      "additional_polyline_arcs": 0,
+      "merged_line_models": 211,
+      "unresolved_primitives": 953,
+      "multiple_hypothesis_primitives": 20,
+      "unresolved_attempt_reasons": {
+        "INSUFFICIENT_SEGMENTS_OR_CORNER": 365,
+        "RADIAL_ERROR": 364,
+        "DEGENERATE_ENDPOINTS": 715,
+        "NOT_FOUR_SIDES": 1232,
+        "ILL_CONDITIONED_CIRCLE": 640,
+        "SWEEP_OUT_OF_RANGE": 241,
+        "DIRECTION_OR_CURVATURE_REVERSAL": 110,
+        "NONUNIFORM_CURVATURE": 110,
+        "NONORTHOGONAL_OR_NONPARALLEL": 21,
+        "NONCONVEX_OR_SELF_CROSSING": 6,
+        "RECTANGLE_MODEL_ERROR": 5
+      },
+      "error_distributions_native_px": {
+        "max_original_support_deviation": {
+          "count": 5976,
+          "max": 0.11030640946801971,
+          "median": 0.0
+        },
+        "radial_rms": {
+          "count": 3390,
+          "max": 0.00649017013205726,
+          "median": 0.00012773716512522914
+        },
+        "max_radial_deviation": {
+          "count": 3390,
+          "max": 0.009898959529593299,
+          "median": 0.00019480528018078758
+        },
+        "max_corner_deviation": {
+          "count": 197,
+          "max": 0.024780765195930605,
+          "median": 0.0
+        }
+      },
+      "topology_contacts": 17097
+    },
+    "84a-target": {
+      "original_primitives": 77755,
+      "original_cubic_count": 5192,
+      "original_legacy_arc_hypotheses": 4897,
+      "canonical_type_counts": {
+        "LINE": 46422,
+        "RECTANGLE": 270,
+        "CIRCULAR_ARC": 5035
+      },
+      "canonical_cubic_arcs": 5033,
+      "additional_polyline_arcs": 2,
+      "merged_line_models": 9176,
+      "unresolved_primitives": 2149,
+      "multiple_hypothesis_primitives": 406,
+      "unresolved_attempt_reasons": {
+        "INSUFFICIENT_SEGMENTS_OR_CORNER": 2021,
+        "RADIAL_ERROR": 2036,
+        "DEGENERATE_ENDPOINTS": 1969,
+        "NOT_FOUR_SIDES": 3586,
+        "DIRECTION_OR_CURVATURE_REVERSAL": 1238,
+        "SWEEP_OUT_OF_RANGE": 555,
+        "NONUNIFORM_CURVATURE": 1356,
+        "ILL_CONDITIONED_CIRCLE": 733,
+        "NONORTHOGONAL_OR_NONPARALLEL": 22,
+        "NONCONVEX_OR_SELF_CROSSING": 5,
+        "RECTANGLE_MODEL_ERROR": 4
+      },
+      "error_distributions_native_px": {
+        "max_original_support_deviation": {
+          "count": 46424,
+          "max": 0.21361595883615792,
+          "median": 0.0
+        },
+        "radial_rms": {
+          "count": 5035,
+          "max": 0.0971219562438763,
+          "median": 0.00012648709294796874
+        },
+        "max_radial_deviation": {
+          "count": 5035,
+          "max": 0.21361595883615792,
+          "median": 0.0001931203617464572
+        },
+        "max_corner_deviation": {
+          "count": 270,
+          "max": 2.221698431913554e-05,
+          "median": 0.0
+        }
+      },
+      "topology_contacts": 57143,
+      "requested_path_arc_hypotheses": 1
+    }
+  },
+  "anchors": 36,
+  "scopes": 108,
+  "status": "MATHEMATICAL_HYPOTHESES_NOT_OBJECTS"
+}

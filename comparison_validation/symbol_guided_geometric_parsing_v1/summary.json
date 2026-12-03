@@ -1,0 +1,34 @@
+{
+  "drawings": {
+    "84a-reference": {
+      "anchors": 18,
+      "local_vector_primitives": 10799,
+      "source_paths_preserved": 7220,
+      "range_counts": {
+        "2r_MULTIPLE_CANDIDATES": 14,
+        "4r_MULTIPLE_CANDIDATES": 18,
+        "8r_MULTIPLE_CANDIDATES": 18,
+        "2r_ONE_UNCONFIRMED_CANDIDATE": 4
+      }
+    },
+    "84a-target": {
+      "anchors": 18,
+      "local_vector_primitives": 77755,
+      "source_paths_preserved": 12455,
+      "range_counts": {
+        "2r_MULTIPLE_CANDIDATES": 12,
+        "4r_MULTIPLE_CANDIDATES": 17,
+        "8r_MULTIPLE_CANDIDATES": 18,
+        "2r_NO_CANDIDATE": 3,
+        "4r_ONE_UNCONFIRMED_CANDIDATE": 1,
+        "2r_ONE_UNCONFIRMED_CANDIDATE": 3
+      }
+    }
+  },
+  "anchors": 36,
+  "range_evaluations": 108,
+  "visual_review": "COMPLETE_8R_PARTIAL_SUPPORT_ONLY_NOT_OBJECT_GROUND_TRUTH",
+  "status": "NOT_GROUNDED_NOT_CHANGE_DETECTION",
+  "visual_reviewed_anchors": 36,
+  "full_actual_object_membership": "NOT_ESTABLISHED"
+}
