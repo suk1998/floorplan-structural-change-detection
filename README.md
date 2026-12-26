@@ -49,6 +49,11 @@ python scripts/cloud_smoke.py
 ```
 
 GitHub Actions는 Ubuntu 24.04 / Python 3.12 / CPU에서 의존성 설치, pip check, 테스트, 새 합성 PDF의 실제 OCR·Fusion·PNG·CSV, Streamlit HTTP 상태를 검증합니다. 합성 입력 검증은 실제 건물 도면의 탐지 정확도 평가를 뜻하지 않습니다. 브라우저 화면과 사용자의 최종 검토는 별도이며 프로젝트 완료로 처리하지 않습니다.
+
+Streamlit UI Address:
+https://floorplan-structural-change-detection.streamlit.app/
+테스트를 위해서는 승인설계도와 실 설계도 쌍이 필요합니다. 
+
 <img width="787" height="875" alt="stream01" src="https://github.com/user-attachments/assets/531c6a21-ff7e-4182-b130-a427b029c5ac" />
 <img width="755" height="911" alt="stream02" src="https://github.com/user-attachments/assets/d9c42790-91a2-4537-aa7e-83ab818e5644" />
 <img width="762" height="968" alt="stream03" src="https://github.com/user-attachments/assets/a384713f-22cf-46c3-a3f4-fb822a0b6200" />
