@@ -8,4 +8,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ["FSCD_CLOUD_DEPLOYMENT"] = "1"
 os.environ.setdefault("PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK", "True")
-runpy.run_path(str(ROOT / "app.py"), run_name="__main__")
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
+os.environ.setdefault("OMP_NUM_THREADS", "2")
+runpy.run_path(str(ROOT / "fscd_app.py"), run_name="__main__")

@@ -3,17 +3,17 @@ import base64
 
 import cv2
 HTML = """
-<div class="controls"><label>화면 확대 <select class="zoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option></select></label></div>
+<div class="controls"><label>화면 확대 <select class="zoom"><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select></label><label><input type="checkbox" class="sync-pan" checked> 좌우 이동 연동</label></div>
 <div class="panes"><div><b>Reference</b><div class="viewport"><canvas class="reference"></canvas></div></div><div><b>Target</b><div class="viewport"><canvas class="target"></canvas></div></div></div>
 <div class="message" aria-live="polite"></div><div class="panes"><div>Reference 선택 부분과 주변 도면 <span class="state-reference"></span><canvas class="crop-reference"></canvas></div><div>Target 선택 부분과 주변 도면 <span class="state-target"></span><canvas class="crop-target"></canvas></div></div>
 """
 CSS = """
 .panes {display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .panes > div {min-width:0}
-.viewport {overflow:auto;max-height:650px;border:1px solid #999}
+.viewport {overflow:auto;max-height:560px;border:1px solid #999}
 .viewport canvas {display:block;cursor:pointer;max-width:none}
-.controls,.message {padding:8px 0}
-.crop-reference,.crop-target {display:block;width:min(100%,300px);max-height:240px;object-fit:contain;object-position:left top;image-rendering:auto}
+.controls,.message {padding:8px 0;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.crop-reference,.crop-target {display:block;width:100%;max-height:340px;object-fit:contain;object-position:left top;image-rendering:auto}
 """
 JS = """
 export default function({data,parentElement,setTriggerValue}) {
@@ -53,6 +53,12 @@ export default function({data,parentElement,setTriggerValue}) {
       });
       const color=role==="reference"?"#245aa2":"#b12d2d";
       for (const mark of markers[role]) {
+        const active=mark.item.number===selected;
+        if (Math.hypot(mark.x-mark.ax,mark.y-mark.ay)>10) {
+          ctx.beginPath();ctx.moveTo(mark.ax,mark.ay);ctx.lineTo(mark.x,mark.y);
+          ctx.strokeStyle=active?color:"#aeb6c0";ctx.lineWidth=active?1.5:.5;ctx.stroke();
+        }
+        if(active){const [a,b,c,d]=mark.geo.bbox;ctx.strokeStyle=color;ctx.lineWidth=2;ctx.strokeRect(a*sx,b*sy,(c-a)*sx,(d-b)*sy);}
         ctx.fillStyle=color;ctx.font="12px sans-serif";
         ctx.textAlign="center";ctx.textBaseline="middle";
         ctx.strokeStyle="white";ctx.lineWidth=2;
@@ -62,7 +68,7 @@ export default function({data,parentElement,setTriggerValue}) {
     }
   }
   function show(item) {
-    message.textContent=item ? `${item.number}. ${item.description}` : "목록에서 변경 후보를 선택하세요.";
+    message.textContent=item ? `선택한 변경 ${item.number} · 양쪽 원본의 대응 부분` : "목록에서 변경 항목을 선택하세요.";
     for (const role of ["reference","target"]) {
       const canvas=crops[role], ctx=canvas.getContext("2d"), image=images[role];
       const geo=item && item[role].find(g=>g.bbox && g.status!=="UNAVAILABLE");
@@ -104,9 +110,21 @@ export default function({data,parentElement,setTriggerValue}) {
     images[role].src=data[role];
   }
   zoom.onchange=draw;
+  let synchronizing=false;
+  for(const role of ["reference","target"]) {
+    const source=canvases[role].parentElement, other=canvases[role==="reference"?"target":"reference"].parentElement;
+    source.onscroll=()=>{
+      if(synchronizing || root.querySelector('.sync-pan')?.checked===false)return;
+      synchronizing=true;
+      const fraction=(value,total,size)=>total>size?value/(total-size):0;
+      other.scrollLeft=fraction(source.scrollLeft,source.scrollWidth,source.clientWidth)*Math.max(0,other.scrollWidth-other.clientWidth);
+      other.scrollTop=fraction(source.scrollTop,source.scrollHeight,source.clientHeight)*Math.max(0,other.scrollHeight-other.clientHeight);
+      if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>{synchronizing=false;});else synchronizing=false;
+    };
+  }
   const observer=new ResizeObserver(draw);observer.observe(canvases.reference.parentElement);observer.observe(canvases.target.parentElement);
   show(visible.find(v=>v.number===selected));
-  return ()=>observer.disconnect();
+  return ()=>{observer.disconnect();for(const role of ["reference","target"])canvases[role].parentElement.onscroll=null;};
 }
 """
 

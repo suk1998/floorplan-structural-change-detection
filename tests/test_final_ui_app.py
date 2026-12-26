@@ -1,0 +1,69 @@
+"""Input/state/error checks for the final UI; detection itself is not stubbed."""
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+import pymupdf
+from streamlit.testing.v1 import AppTest
+from streamlit.runtime.uploaded_file_manager import UploadedFile,UploadedFileRec
+from streamlit.proto.Common_pb2 import FileURLs
+
+APP=Path(__file__).resolve().parents[1]/'fscd_app.py'
+
+
+def pdf(pages=1,password=None):
+    with pymupdf.open() as doc:
+        for index in range(pages):
+            page=doc.new_page(width=300,height=200);page.insert_text((30,40),f'PDF page {index+1}')
+        return doc.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256,owner_pw='owner',user_pw=password) if password else doc.tobytes()
+
+
+def upload(data,name):return UploadedFile(UploadedFileRec(name,name,'application/pdf',data),FileURLs())
+
+
+class FinalUIAppTests(unittest.TestCase):
+    def app(self):return AppTest.from_file(str(APP),default_timeout=30).run()
+
+    def test_empty_inputs_only_offer_upload_and_disabled_actions(self):
+        app=self.app();self.assertFalse(app.exception)
+        self.assertEqual(len(app.get('file_uploader')),2)
+        self.assertTrue(app.button(key='understand').disabled);self.assertTrue(app.button(key='analyze').disabled)
+        self.assertFalse(app.metric);self.assertFalse(app.tabs);self.assertFalse(app.get('download_button'))
+        self.assertFalse(app.expander[0].proto.expanded)
+        self.assertEqual(app.session_state.project_review_status,'AWAITING_USER_REVIEW')
+
+    def test_pages_require_roi_confirmation_and_page_change_invalidates_results(self):
+        ref,target=upload(pdf(2),'reference.pdf'),upload(pdf(3),'target.pdf')
+        with patch('streamlit.file_uploader',side_effect=lambda label,**kw:ref if label=='승인도 PDF' else target):
+            app=self.app();self.assertFalse(app.exception)
+            self.assertEqual([n.max for n in app.number_input],[2,3])
+            self.assertTrue(app.button(key='analyze').disabled)
+            app.button(key='confirm_roi').click().run();self.assertFalse(app.button(key='analyze').disabled)
+            app.session_state.comparison={'stale':True};app.session_state.geometry='stale'
+            next(n for n in app.number_input if n.label=='Target 페이지').set_value(2).run()
+            self.assertFalse(app.exception);self.assertNotIn('comparison',app.session_state)
+            self.assertNotIn('geometry',app.session_state);self.assertIsNone(app.session_state.confirmed_roi)
+            self.assertTrue(app.button(key='analyze').disabled)
+
+    def test_corrupt_pdf_has_readable_error_without_traceback(self):
+        with patch('streamlit.file_uploader',return_value=upload(b'not PDF','broken.pdf')):
+            app=self.app()
+        self.assertFalse(app.exception);self.assertTrue(app.error)
+        self.assertTrue(app.button(key='analyze').disabled)
+        self.assertIn('PDF를 불러오지 못했습니다',app.error[0].value)
+        self.assertTrue(app.session_state.ui_errors)
+
+    def test_encrypted_pdf_is_reported_as_input_error(self):
+        with patch('streamlit.file_uploader',return_value=upload(pdf(password='secret'),'encrypted.pdf')):
+            app=self.app()
+        self.assertFalse(app.exception);self.assertTrue(app.error)
+        self.assertTrue(app.button(key='understand').disabled)
+
+    def test_removed_reference_cannot_leave_stale_understanding_on_screen(self):
+        with patch('streamlit.file_uploader',return_value=None):
+            app=AppTest.from_file(str(APP),default_timeout=30)
+            app.session_state.understanding='stale';app.session_state.understanding_frame='old'
+            app.run()
+        self.assertFalse(app.exception);self.assertNotIn('understanding',app.session_state)
+
+
+if __name__=='__main__':unittest.main()
