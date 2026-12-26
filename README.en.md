@@ -78,3 +78,9 @@ python scripts/cloud_smoke.py
 ```
 
 GitHub Actions validates dependencies, pip check, regression tests, real CPU OCR/fusion and PNG/CSV delivery from synthetic PDFs, and Streamlit HTTP health on Ubuntu 24.04 / Python 3.12. Synthetic smoke tests are not building-level accuracy benchmarks. Final visual/user review remains separate; the project is not marked complete.
+
+## Streamlit Application
+
+https://floorplan-structural-change-detection.streamlit.app/
+
+To test the application, a pair of architectural floor plan PDFs—an approved design drawing (Reference) and a construction drawing (Target)—is required.
