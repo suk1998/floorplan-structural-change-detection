@@ -1,6 +1,6 @@
 # FSCD — Floorplan change comparison
 
-[한국어](README.md) · [Architecture](docs/ARCHITECTURE.en.md) · [Deployment](docs/DEPLOYMENT.en.md)
+[한국어](README.md) · [Architecture](docs/ARCHITECTURE.en.md) · [Deployment](docs/DEPLOYMENT.en.md) · [Validation](docs/VALIDATION.en.md)
 
 A Streamlit application that compares Reference and Target PDFs, marks corresponding changes with shared numbers, and provides Korean explanations.
 

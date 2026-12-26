@@ -1,6 +1,6 @@
 # FSCD — 도면 변경 비교
 
-[English](README.en.md) · [구조와 한계](docs/ARCHITECTURE.md) · [배포 안내](docs/DEPLOYMENT.md)
+[English](README.en.md) · [구조와 한계](docs/ARCHITECTURE.md) · [배포 안내](docs/DEPLOYMENT.md) · [검증 기록](docs/VALIDATION.md)
 
 승인도(Reference)와 실시도(Target) PDF의 기하·문자 차이를 비교하고 원본 도면 위에 같은 변경 번호와 한글 설명을 표시하는 Streamlit 앱입니다.
 
