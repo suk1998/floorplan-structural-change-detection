@@ -43,6 +43,25 @@ class RuntimeObservationTests(unittest.TestCase):
         self.assertEqual(value.frame.frame_id,value.runtime_packet['unified']['frame']['frame_id'])
         self.assertFalse(value.runtime_packet['errors'])
 
+    def test_layer_free_arc_family_keeps_original_item_provenance_and_unresolved_status(self):
+        from backend.geometry.space_grounding_geometry import vector_observations
+        from floorplan_change.runtime_observations import _prepare
+        data,_=symbol_pdf()
+        with pymupdf.open(stream=data,filetype='pdf') as doc:
+            doc[0].draw_bezier((100,100),(122,100),(140,118),(140,140),width=1)
+            data=doc.tobytes()
+        frame=load_frame_bytes(data,'new.pdf','TARGET')
+        with pymupdf.open(stream=data,filetype='pdf') as doc:
+            arc=vector_observations(doc[0],frame.pdf_metadata.page_to_native.matrix)['arcs'][0]
+        gap=dict(id='source-gap',arc={'arc_id':arc['id']},axis='H',normal=200.,start=200.,end=280.,width_px=80.)
+        with patch('floorplan_change.runtime_observations.geom.opening_observations',return_value=([gap],[arc])):
+            result=_prepare(frame,data)
+        family=result['opening']['opening_families'][0]
+        expected=frame.frame_id+':'+arc['path_id']+':item:'+arc['id'].rsplit(':curve:',1)[1]
+        self.assertEqual(family['arc_provenance']['source_primitive_ids'],[expected])
+        self.assertIsNone(family['active_span_id'])
+        self.assertEqual(family['spans'][0]['status'],'UNREVALIDATED_SOURCE_GAP_HYPOTHESIS')
+
     def test_context_scope_does_not_cross_sessions_or_fall_back_to_saved_files(self):
         data,_=symbol_pdf();frame=load_frame_bytes(data,'uploaded.pdf','REFERENCE')
         row=dict(frame_id=frame.frame_id,unified={'observations':[]},opening={'generated':True})

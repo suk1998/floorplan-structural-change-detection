@@ -26,6 +26,8 @@ Space names use existing rectangular observations and normalized public template
 
 ## Removing saved-observation dependencies
 
+For drawings without CAD door layers, the existing layer-independent `space_grounding_geometry.opening_observations()` also supplies arc/gap hypotheses. Original curve item IDs and finite spans enter the unchanged portal endpoint-support/wall-conflict constraints. The adapter does not assert passability or force an active span.
+
 `ui/final_workflow.py` generates an observation packet from actual uploaded bytes. The same-frame Reference packet may be reused in comparison; Target observations are generated independently from its PDF. A `ContextVar` scope supplies packets to existing asset-query and CTX input functions. Missing frames in an active run do not fall back to disk research files. Scope restoration prevents cross-session mixing.
 
 Observations stay in memory. No Unified Map, CTX or boundary research result is downloaded or bundled in GitHub. Existing model provisioning and input-specific OCR caches remain separate. Legacy research calls retain their explicit saved-asset path, while final UI uploads use runtime observation scopes.

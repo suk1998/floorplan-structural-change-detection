@@ -94,7 +94,21 @@ def _prepare(frame,data):
     except ValueError as exc:
         layer=None;mask_failures.append(dict(stage='BOUNDARY_OBSERVATIONS',error=str(exc)))
     guards=closed_outline_guards(vector['segments'],layer,height,set()) if layer else []
-    packet=dict(frame_id=frame.frame_id,unified=unified,opening=dict(frame=frame.metadata(),opening_families=[],
+    # Reuse the existing layer-independent opening observer. Its source-backed
+    # gap hypotheses are revalidated by the unchanged CTX portal constraints.
+    walls=geom.group_walls(pairs,frame.frame_id,height)
+    gaps,arcs=geom.opening_observations(walls,lines,vector['arcs'],raster,height,settings,frame.frame_id)
+    arc_index={a['id']:a for a in vector['arcs']};families=[]
+    for gap in gaps:
+        if not gap['arc']:continue
+        arc=arc_index[gap['arc']['arc_id']]
+        fid=gap['id'];sid=frame.frame_id+':'+arc['path_id']+':item:'+arc['id'].rsplit(':curve:',1)[1]
+        span=dict(span_id=fid+':span',endpoints_native=geom.axis_points(gap['axis'],gap['normal'],gap['start'],gap['end']),
+            span_native_px=gap['width_px'],status='UNREVALIDATED_SOURCE_GAP_HYPOTHESIS')
+        families.append(dict(family_id=fid,spans=[span],active_span_id=None,span_status='UNREVALIDATED_SOURCE_GAP',
+            arc_provenance=dict(source_primitive_ids=[sid],source_path_ids=[frame.frame_id+':'+arc['path_id']]),
+            observed_leaf_alternatives=[],original_gap_observation=gap))
+    packet=dict(frame_id=frame.frame_id,unified=unified,opening=dict(frame=frame.metadata(),opening_families=families,
         code_context_relations=[],closed_outline_query_guards=guards),raw=dict(frame=frame.metadata(),segments=vector['segments']),
         boundary=layer,cad=cad,pairs=pairs,errors=mask_failures,
         provenance=dict(mode='CURRENT_UPLOADED_PDF',saved_observations_loaded=False,source_sha256=frame.source_sha256,
