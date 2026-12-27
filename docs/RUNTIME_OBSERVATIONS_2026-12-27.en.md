@@ -48,6 +48,16 @@ CTX component counts are not room counts. Unnamed, leaking and small components 
 
 Added tests cover dynamic recognition from a new PDF built with public templates, forbidden saved-data reads, frame identity, session isolation, geometric preservation after observation failure, and unchanged function ASTs. Real-plan images, coordinates, readings and caches remain in local validation storage. Browser visual review and final user approval are not claimed.
 
+## Final actual-input and deployment validation
+
+A new code-only directory processed the actual 84B Reference and Target PDFs without saved observations or OCR caches, running fresh CPU OCR. Each Unified Map produced 14 space-name candidates and 18 circular-symbol review candidates. Reference produced 53 CTX components and 19 door/window object candidates. Fusion received 32 anchor-match candidates; all 39 original geometric change regions were preserved. The 72 representative events are not a ground-truth change count.
+
+Target retained 4 door candidates and 101 parallel-structure window alternatives. These alternatives are not verified objects; uncertain composition and connections remain recorded. Full Target CTX was not required. PNG and six-column CSV downloads were checked using actual analysis results. Only the file-upload widget boundary used official injected file objects; manual browser operation remains a separate review.
+
+Initial validation exposed integer-key handling in the evidence exporter and an adapter incorrectly admitting Target fill-only PDF paths. The evidence writer was corrected and the original visible-stroke filter restored exactly. Existing layer-independent arc/opening observation functions were also connected. Failed artifacts remain local; no per-drawing exception or threshold was added.
+
+Ubuntu 24.04 / Python 3.12 passed 123 regression tests, frontend selection/ROI tests, real CPU OCR with PNG/CSV smoke checks, and Streamlit HTTP health. [Linux validation run](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52104212924). Generation errors reach the existing UI error list while preserving geometry. Private drawings, research observations and caches are excluded from the public repository. Final user review remains pending.
+
 ## Remaining limits
 
 Unsupported vector frames, scanned PDFs, unseen labels/codes, insufficient boundaries, absent CAD layers and open spaces can leave unresolved results. No new model or per-plan exception is introduced. Full-page cold CPU OCR can be slow. The existing unresolved policy for glyph reassessment without private original pixels also remains.

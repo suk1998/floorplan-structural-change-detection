@@ -105,6 +105,11 @@ def analyze(reference,target,sources,bounds,understanding=None):
                 semantic_enabled=True,fusion_enabled=True,constraints_enabled=True,baseline_provider=live_baseline)
         value['runtime_observation_generation']=[dict(frame_id=p['frame_id'],counts=p['unified']['counts'],
             provenance=p['provenance'],errors=p['errors']) for p in (rp,tp)]
+        for packet in (rp,tp):
+            for error in packet['errors']:
+                value.setdefault('errors',[]).append(dict(stage=error.get('stage','RUNTIME_OBSERVATION_GENERATION'),
+                    type=error.get('type','ObservationUnavailable'),message=error.get('error',''),
+                    frame_id=packet['frame_id'],geometric_detection_preserved=True))
     value['user_workflow']=dict(version=UI_VERSION,input_mode='UPLOADED_PDF_BYTES',started_utc=started,
         original_file_names=[s[0] for s in sources],page_numbers=[f.page_index+1 for f in (reference,target)],
         source_sha256=[f.source_sha256 for f in (reference,target)],confirmed_target_roi=list(bounds),

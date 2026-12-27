@@ -105,3 +105,5 @@ class RuntimeObservationTests(unittest.TestCase):
         self.assertTrue(result['changes']);self.assertTrue(result['events'])
         self.assertTrue(result['contract']['raw_geometry_preserved'])
         self.assertTrue(all(r['errors'] for r in result['runtime_observation_generation']))
+        self.assertTrue(result['errors'])
+        self.assertTrue(all(r['geometric_detection_preserved'] for r in result['errors']))
