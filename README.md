@@ -1,8 +1,26 @@
-# FSCD — 도면 변경 비교
+# FSCD — Floorplan Structural Change Detection
+###건축 설계도면의 구조적 변경 탐지를 위한 컴퓨터 비전 기반 분석 시스템
 
 [English](README.en.md) · [구조와 한계](docs/ARCHITECTURE.md) · [배포 안내](docs/DEPLOYMENT.md) · [검증 기록](docs/VALIDATION.md)
 
-승인도(Reference)와 실시도(Target) PDF의 기하·문자 차이를 비교하고 원본 도면 위에 같은 변경 번호와 한글 설명을 표시하는 Streamlit 앱입니다.
+FSCD는 승인도(Reference)와 실시도(Target) 사이에서 발생한 건축 설계 변경을 자동으로 탐지하고, 변경 위치와 내용을 시각적·언어적으로 제공하는 시스템입니다.
+
+단순한 픽셀 차이 비교를 넘어 PDF의 벡터 형상, 래스터 이미지, 문자, 건축 심볼 및 공간 경계로부터 추출한 관측 정보를 통합하여 객체 간 대응과 구조적 관계를 분석합니다.
+
+## 주요 기능
+
+- 도면 정합 및 기하학적 변경 탐지: 벽체, 개방부, 창호 등의 형상 차이 분석
+- 문자 및 심볼 인식: Native PDF Text, OCR, 건축 심볼 라이브러리를 활용한 치수 및 표기 변경 탐지
+- 공간 문맥 분석: 공간 경계와 객체 간 관계를 활용한 변경 위치 해석
+- Cooperative Fusion: 서로 다른 관측 결과의 상호 보완, 객체 대응 및 변경 이벤트 통합
+- 설명 가능한 변경 탐지: 관측 근거에 기반한 한글 변경 설명과 미확정 상태 관리
+- 시각화 및 결과 출력: Reference–Target 연동 비교, 변경 영역 확대, PNG 및 CSV 내보내기
+
+## 개발 방향
+
+인간이 사전에 정의한 객체와 관계에만 의존하기보다, 도면에서 직접 관측한 정보를 바탕으로 객체와 관계를 구성하고 그 변화를 이해하는 것을 핵심 개발 방향으로 삼았습니다.
+
+현재 공개 버전은 CPU 환경에서 실행 가능하며, 새로운 도면의 공간 해석과 구조적 변경 분류에 대한 일반화 검증은 추가적으로 필요합니다.
 
 ## 사용
 
@@ -49,3 +67,16 @@ python scripts/cloud_smoke.py
 ```
 
 GitHub Actions는 Ubuntu 24.04 / Python 3.12 / CPU에서 의존성 설치, pip check, 테스트, 새 합성 PDF의 실제 OCR·Fusion·PNG·CSV, Streamlit HTTP 상태를 검증합니다. 합성 입력 검증은 실제 건물 도면의 탐지 정확도 평가를 뜻하지 않습니다. 브라우저 화면과 사용자의 최종 검토는 별도이며 프로젝트 완료로 처리하지 않습니다.
+
+## Streamlit UI Address
+https://floorplan-structural-change-detection.streamlit.app/
+
+테스트를 위해서는 승인설계도와 실 설계도 쌍이 필요합니다. 
+
+<img width="787" height="875" alt="stream01" src="https://github.com/user-attachments/assets/531c6a21-ff7e-4182-b130-a427b029c5ac" />
+<img width="755" height="911" alt="stream02" src="https://github.com/user-attachments/assets/d9c42790-91a2-4537-aa7e-83ab818e5644" />
+<img width="762" height="968" alt="stream03" src="https://github.com/user-attachments/assets/a384713f-22cf-46c3-a3f4-fb822a0b6200" />
+<img width="766" height="932" alt="stream04" src="https://github.com/user-attachments/assets/be5a460d-c955-4422-aaa2-cb14beea9afe" />
+
+
+

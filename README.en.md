@@ -1,8 +1,37 @@
 # FSCD — Floorplan change comparison
+### A computer vision-based system for detecting structural changes in architectural floor plans
 
 [한국어](README.md) · [Architecture](docs/ARCHITECTURE.en.md) · [Deployment](docs/DEPLOYMENT.en.md) · [Validation](docs/VALIDATION.en.md)
 
-A Streamlit application that compares Reference and Target PDFs, marks corresponding changes with shared numbers, and provides Korean explanations.
+FSCD is designed to automatically detect changes between approved architectural drawings (Reference) and construction drawings (Target), providing both visual and textual explanations of the identified changes.
+
+Beyond conventional pixel-level comparison, FSCD integrates observations extracted from PDF vector geometry, raster images, text, architectural symbols, and spatial boundaries to establish object correspondence and analyze structural relationships.
+
+## Key Features
+
+Drawing Registration and Geometric Change Detection: Analysis of geometric differences in walls, openings, doors, and windows.
+
+Text and Symbol Recognition: Detection of dimensional and annotation changes using native PDF text, OCR, and a dedicated architectural symbol library.
+
+Spatial Context Analysis: Interpretation of change locations based on spatial boundaries and relationships between objects.
+
+Cooperative Fusion: Integration of complementary observations, object correspondence, and consolidation of multiple findings into representative change events.
+
+Explainable Change Detection: Evidence-based change descriptions with explicit handling of uncertainty.
+
+Visualization and Export: Synchronized Reference–Target comparison, enlarged views of selected changes, and PNG and CSV export.
+
+## Development Philosophy
+
+Rather than relying exclusively on predefined human knowledge of objects and relationships, FSCD aims to construct objects and relationships from directly observed drawing information and understand how they change.
+
+This observation-driven approach explores how machines can develop structural and spatial understanding beyond conventional visual difference detection.
+
+## Current Status and Limitations
+
+The current public release supports CPU-based execution and has been validated in Windows and Linux environments.
+
+Spatial interpretation may be limited when previously constructed observation assets are unavailable. Further generalization testing on unseen architectural drawings is required, particularly for spatial relationships and structural change classification.
 
 ## Workflow
 
@@ -49,3 +78,9 @@ python scripts/cloud_smoke.py
 ```
 
 GitHub Actions validates dependencies, pip check, regression tests, real CPU OCR/fusion and PNG/CSV delivery from synthetic PDFs, and Streamlit HTTP health on Ubuntu 24.04 / Python 3.12. Synthetic smoke tests are not building-level accuracy benchmarks. Final visual/user review remains separate; the project is not marked complete.
+
+## Streamlit Application
+
+https://floorplan-structural-change-detection.streamlit.app/
+
+To test the application, a pair of architectural floor plan PDFs—an approved design drawing (Reference) and a construction drawing (Target)—is required.
