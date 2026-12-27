@@ -20,6 +20,12 @@ def protocol():
     return dict(legacy_geometry_code=str(folder/'geometry.py'),legacy_ctx_code=str(folder/'ctx.py'),
         existing_interface_code=str(folder/'interface.py'),floor_rules=deepcopy(RULES['floor_rules']),ctx_rules=deepcopy(RULES['ctx_rules']))
 
+def divider_segments(drawings):
+    # Same visible-source input filter as existing frame-exclusion _page_paths.
+    return [(i,j,item,path) for i,path in enumerate(drawings)
+        if path['color'] is not None and path['width'] is not None and path['width']>0
+        for j,item in enumerate(path['items']) if item[0]=='l']
+
 def prepare(frame,data):
     if hashlib.sha256(data).hexdigest()!=frame.source_sha256:raise ValueError('Runtime PDF/frame mismatch')
     try:return _prepare(frame,data)
@@ -52,7 +58,7 @@ def _prepare(frame,data):
     inventory.update(coordinate_id=frame.native_coordinate.coordinate_id,circles=circles)
     full=match_circular_symbols(frame,inventory,library/'circular_symbol_library.json')
     _,samples=load_library(library/'circular_symbol_library.json')
-    segments=[(pi,ii,item,style) for pi,style in enumerate(drawings) for ii,item in enumerate(style['items']) if item[0]=='l']
+    segments=divider_segments(drawings)
     excluded=deepcopy(full);excluded['method']='PDF_RENDERED_FRAME_EXCLUSION_MASKED_CCORR_V1'
     excluded['experiment_rule_sha256']=hashlib.sha256(json.dumps(RULES['circle_mask_rule'],sort_keys=True).encode()).hexdigest()
     mask_failures=[]

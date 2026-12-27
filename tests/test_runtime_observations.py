@@ -24,6 +24,14 @@ def symbol_pdf():
     return data,sample['value']
 
 class RuntimeObservationTests(unittest.TestCase):
+    def test_frame_exclusion_reuses_visible_stroke_filter_for_fill_only_pdf_items(self):
+        from floorplan_change.runtime_observations import divider_segments
+        item=('l',(0,0),(1,0))
+        paths=[dict(color=None,width=None,items=[item]),dict(color=(0,0,0),width=None,items=[item]),
+            dict(color=(0,0,0),width=0.,items=[item]),dict(color=(0,0,0),width=1.,items=[item])]
+        rows=divider_segments(paths)
+        self.assertEqual(len(rows),1);self.assertEqual(rows[0][0],3)
+
     def test_live_library_map_never_reads_private_observations(self):
         data,_=symbol_pdf();frame=load_frame_bytes(data,'uploaded.pdf','REFERENCE')
         with patch('floorplan_change.integrated.assets.read',side_effect=AssertionError('Private read forbidden')):

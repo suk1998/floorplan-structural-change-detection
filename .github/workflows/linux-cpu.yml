@@ -1,7 +1,7 @@
 name: Linux CPU deployment validation
 on:
   push:
-    branches: [main, deployment-validation]
+    branches: [main, deployment-validation, runtime-observations]
   workflow_dispatch:
 permissions:
   contents: read

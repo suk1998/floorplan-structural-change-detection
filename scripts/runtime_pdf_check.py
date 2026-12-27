@@ -13,6 +13,9 @@ from floorplan_change.quality_fusion.engine import plain
 from floorplan_change.integrated.engine import digest
 from floorplan_change.integrated.assets import read as original_read
 from floorplan_change.unified_symbol_map import draw_review_candidates
+from floorplan_change.runtime_observations import prepare
+from floorplan_change.runtime_observations.registry import scope
+from floorplan_change.quality_fusion.engine import default_config
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--reference',type=Path,required=True);parser.add_argument('--target',type=Path,required=True)
@@ -48,9 +51,16 @@ def main():
         (out/'understanding.json').write_text(json.dumps(plain(dict(summary=summary,counts=packet['unified']['counts'],contexts=list(u.contexts.values()),
             objects=[{k:v for k,v in o.items() if not k.startswith('_')} for o in u.objects],wall_sections=u._constraint_model['walls'])),ensure_ascii=False,indent=2),encoding='utf8')
         print('Runtime Reference:',summary['space_labels'],'labels,',summary['ctx_count'],'CTX,',summary['objects'],'objects',flush=True)
-        app.session_state.draft_roi=(0.,0.,1.,1.);app.button(key='confirm_roi').click().run();app.button(key='analyze').click().run()
+        # Use the unchanged data-scaled subject ROI from this Target's own
+        # newly generated observations, rather than a fixed plan coordinate.
+        target_frame=load_frame_bytes(sources[1][1],sources[1][0],'TARGET',page=args.target_page)
+        target_packet=prepare(target_frame,sources[1][1])
+        with scope([target_packet]):bounds=default_config(target_frame).roi
+        app.session_state.draft_roi=tuple(bounds);app.button(key='confirm_roi').click().run();app.button(key='analyze').click().run()
         assert not app.exception and not app.error
         result=app.session_state.comparison
+        (out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
+        print('Runtime generation:',[(r['counts'],r['provenance']['mode'],r['errors']) for r in result.get('runtime_observation_generation',[])],flush=True)
         assert not result.get('constraint_failure'),result.get('constraint_failure')
         assert not result.get('explanation_failure'),result.get('explanation_failure')
         assert all(p['provenance']['mode']=='CURRENT_UPLOADED_PDF' and not p['errors'] for p in result['runtime_observation_generation'])
