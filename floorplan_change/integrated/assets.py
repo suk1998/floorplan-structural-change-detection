@@ -18,6 +18,9 @@ def read(path):
 
 
 def map_for_frame(frame, root=ROOT):
+    from floorplan_change.runtime_observations.registry import packet,current
+    runtime=packet(frame)
+    if current() is not None:return (runtime['unified'],None) if runtime else (None,None)
     for path in sorted((root/'comparison_validation/unified_symbol_map_v1').glob('*/unified_symbol_map.json')):
         doc = read(path)
         if doc['frame']['frame_id'] == frame.frame_id:
@@ -35,6 +38,9 @@ def study_root(root=ROOT):
 
 
 def opening_for_frame(frame, root=ROOT):
+    from floorplan_change.runtime_observations.registry import packet,current
+    runtime=packet(frame)
+    if current() is not None:return runtime['opening'] if runtime else None
     choices = []
     for path in sorted((root/'comparison_validation/opening_circulation_v1').glob('*/*/circulation_and_relations.json')):
         doc = read(path)
@@ -46,6 +52,8 @@ def opening_for_frame(frame, root=ROOT):
 class Understanding:
     def __init__(self, frame, root=ROOT):
         self.frame, self.root = frame, root
+        from floorplan_change.runtime_observations.registry import packet
+        self.runtime_packet=packet(frame)
         self.unified, self.map_path = map_for_frame(frame, root)
         self.symbols = self.unified['observations'] if self.unified else []
         self.labels = [s for s in self.symbols if s['kind'] == 'SPACE_NAME' and s['review_candidate']]
@@ -55,8 +63,11 @@ class Understanding:
         self.direct, self.groups = [], []
         self.semantic_graph_path = None
         self.opening = opening_for_frame(frame, root)
-        self._load_saved_context()
-        self._load_compositions()
+        if self.runtime_packet is None:
+            self._load_saved_context()
+            self._load_compositions()
+        else:
+            self.composition_metadata={'status':'CURRENT_PDF_SOURCE_COMPOSITIONS','candidates':0}
         self._build_relations()
         self._shapes = [o['_shape'] for o in self.objects]
         self._tree = STRtree(self._shapes)
@@ -270,4 +281,6 @@ class Understanding:
             'composition': self.composition_metadata, 'direct_connections': self.direct,
             'access_dependence_groups': self.groups, 'semantic_graph': self.semantic_graph_path,
             'status': 'OBSERVED_CTX_AND_OBJECTS' if self.components is not None else 'PARTIAL_CTX_UNAVAILABLE',
-            'target_ctx_generated': False, 'TBox_used': False}
+            'target_ctx_generated': False, 'TBox_used': False,
+            'observation_source':'CURRENT_UPLOADED_PDF' if self.runtime_packet is not None else 'EXISTING_FRAME_ASSETS',
+            'runtime_errors':self.runtime_packet['errors'] if self.runtime_packet is not None else []}

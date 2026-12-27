@@ -6,7 +6,7 @@
 
 Uploaded PDF bytes and pages define coordinate frames. Confirmed Target ROI drives registration, raster differences, native-vector observations and CPU OCR. The UI does not replay completed experiment detection results.
 
-Available spatial, object and CTX observations support correspondence and explanation. Relations are not forced from prior knowledge. Missing evidence, conflicts and alternatives remain unresolved; semantic failure does not remove geometric candidates. Detection thresholds and matching/classification rules are preserved.
+Existing libraries, native-vector extraction, boundary selection and CTX functions generate observations from the current PDF for correspondence and explanation. A session-scoped ContextVar isolates inputs; the upload path does not read saved research observations. Relations are not forced from prior knowledge. Missing evidence, conflicts and alternatives remain unresolved; semantic failure does not remove geometric candidates. Detection thresholds and matching/classification rules are preserved.
 
 Deployment changes connect the final UI, provision models, serialize CPU analysis, declare dependencies, and handle public templates that lack original glyph pixels. Original geometry is not reconstructed and scoring rules are not changed.
 

@@ -20,6 +20,10 @@ from .rules import RULES
 
 
 def frame_sources(u):
+    if getattr(u,'runtime_packet',None) is not None:
+        p=u.runtime_packet
+        if p['boundary'] is None:return None
+        return source_data(p['boundary'],p['raw'],p['cad'],p['pairs'],'CURRENT_UPLOADED_PDF')
     if not u.opening:
         return None
     boundary=read(u.opening['inputs']['prior_boundary'])
@@ -30,6 +34,11 @@ def frame_sources(u):
     if raw['frame']['frame_id']!=u.frame.frame_id:
         raise ValueError('Raw source frame mismatch')
     cad=read(directory/'cad_candidates.json')
+    pairs=read(directory/'geometric_candidates.json')['pairs']
+    return source_data(boundary,raw,cad,pairs,directory)
+
+
+def source_data(boundary,raw,cad,pairs,directory):
     groups=Counter(r['source_layer_hint'].rsplit('|',1)[0] for r in boundary['records']
         if r['status']=='SELECTED' and '|' in (r.get('source_layer_hint') or ''))
     source_group=groups.most_common(1)[0][0] if groups else ''
@@ -51,7 +60,6 @@ def frame_sources(u):
     for r in boundary['records']:
         if r['status']=='SELECTED' and r['source_id'] not in seen and ('|' not in (r.get('source_layer_hint') or '') or r['source_layer_hint'].rsplit('|',1)[0]==source_group):
             records.append(dict(r,source_segment_id=r['source_id']));seen.add(r['source_id'])
-    pairs=read(directory/'geometric_candidates.json')['pairs']
     return dict(boundary=boundary,raw=raw,originals=originals,records=records,pairs=pairs,
         source_path=str(directory),excluded=excluded,source_group=source_group)
 
@@ -186,6 +194,8 @@ def build_reference(u,local_only=False):
     """Reuse floor/CTX algorithms; supplement inputs only with source-verified observations."""
     data=frame_sources(u)
     if data is None:return u,{'status':'OBSERVATIONS_UNAVAILABLE'},None
+    if getattr(u,'runtime_packet',None) is not None and (not u.labels or not any(s['review_candidate'] and s['geometry']['native'].get('radius') for s in u.symbols)):
+        return u,{'status':'CTX_UNRESOLVED_MISSING_LABEL_OR_CIRCLE_SCALE'},None
     unit=float(np.median([s['geometry']['native']['radius'] for s in u.symbols if s['review_candidate'] and s['geometry']['native'].get('radius')]))
     walls,wall_rejected=wall_sections(data,unit)
     portals,alternatives=portal_candidates(u,data)
@@ -315,6 +325,9 @@ def record_objects(u,model):
         objects.append(obj)
     u.objects=[o for o in u.objects if o['role'] not in ('DOOR_CANDIDATE','WINDOW_CANDIDATE')]+objects
     model['objects']=objects
+    if getattr(u,'runtime_packet',None) is not None:
+        u.composition_metadata={'status':'CURRENT_PDF_SOURCE_COMPOSITIONS','candidates':len(objects),
+            'roles':dict(Counter(o['role'] for o in objects)),'saved_compositions_loaded':False}
     u.direct,u.groups=[],[];u._build_relations()
     u._shapes=[o['_shape'] for o in u.objects];u._tree=STRtree(u._shapes)
 
@@ -372,5 +385,9 @@ class ReliableUnderstanding(Understanding):
 
 def understand_reference(frame,source):
     u=ReliableUnderstanding(frame);u._source_pdf=str(source)
-    if u.unified and u.opening:build_reference(u)
+    if u.unified and u.opening:
+        try:build_reference(u)
+        except Exception as exc:
+            if getattr(u,'runtime_packet',None) is None:raise
+            u.runtime_packet['errors'].append(dict(stage='CTX_SOURCE_REVALIDATION',type=type(exc).__name__,error=str(exc)))
     return u

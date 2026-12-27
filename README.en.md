@@ -39,7 +39,7 @@ Select Python in Advanced settings. The user registers the Cloud app; repository
 
 No source PDFs, ground-truth images/spreadsheets, intermediate results, private CTX/Unified Map artifacts, OCR caches, weights, or personal information are distributed. Required reusable source helpers and existing coordinate-free normalized public symbol templates are retained. Original crops and source observation IDs are excluded.
 
-Without pre-existing spatial observations, CTX and room ownership remain unavailable or unresolved. New PDFs still undergo live geometry, OCR, and native-vector comparison; complete room understanding is not guaranteed. Public templates do not supply original glyph pixels, so unavailable glyph rechecks retain unresolved readings. No new detector, ontology, or route algorithm is introduced.
+Existing space-name/circular-symbol recognition, Unified Symbol Map, boundary/aperture observations, CTX and object relations are generated at runtime from the uploaded PDF. Saved research observations are no longer mandatory inputs. Unsupported scans, frames and ambiguous boundaries remain unresolved; complete room understanding is not guaranteed. See the [runtime observation record](docs/RUNTIME_OBSERVATIONS_2026-12-27.en.md). Public templates do not supply original glyph pixels, so unavailable glyph rechecks retain unresolved readings. No new detector, ontology, or route algorithm is introduced.
 
 ## Validation
 

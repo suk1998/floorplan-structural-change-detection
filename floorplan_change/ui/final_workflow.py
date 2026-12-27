@@ -6,6 +6,8 @@ from pathlib import Path
 
 from floorplan_change.integrated.engine import compare as existing_live_baseline
 from floorplan_change.quality_fusion.engine import compare,understand_reference,default_config
+from floorplan_change.runtime_observations import prepare
+from floorplan_change.runtime_observations.registry import scope
 
 UI_VERSION='fscd-user-ui/1'
 
@@ -95,8 +97,14 @@ def analyze(reference,target,sources,bounds,understanding=None):
         paths=[]
         for role,(_,data) in zip(('reference','target'),sources):
             path=Path(folder)/(role+'.pdf');path.write_bytes(data);paths.append(path)
-        value,geometry=compare(reference,target,paths,config=config,understanding=understanding,
-            semantic_enabled=True,fusion_enabled=True,constraints_enabled=True,baseline_provider=live_baseline)
+        prior=getattr(understanding,'runtime_packet',None)
+        rp=prior if prior and prior['frame_id']==reference.frame_id else prepare(reference,sources[0][1])
+        tp=prepare(target,sources[1][1])
+        with scope([rp,tp]):
+            value,geometry=compare(reference,target,paths,config=config,understanding=understanding,
+                semantic_enabled=True,fusion_enabled=True,constraints_enabled=True,baseline_provider=live_baseline)
+        value['runtime_observation_generation']=[dict(frame_id=p['frame_id'],counts=p['unified']['counts'],
+            provenance=p['provenance'],errors=p['errors']) for p in (rp,tp)]
     value['user_workflow']=dict(version=UI_VERSION,input_mode='UPLOADED_PDF_BYTES',started_utc=started,
         original_file_names=[s[0] for s in sources],page_numbers=[f.page_index+1 for f in (reference,target)],
         source_sha256=[f.source_sha256 for f in (reference,target)],confirmed_target_roi=list(bounds),
@@ -108,4 +116,5 @@ def analyze(reference,target,sources,bounds,understanding=None):
 def understand(frame,source):
     with tempfile.TemporaryDirectory(prefix='fscd_reference_input_') as folder:
         path=Path(folder)/'reference.pdf';path.write_bytes(source[1])
-        return understand_reference(frame,path)
+        packet=prepare(frame,source[1])
+        with scope([packet]):return understand_reference(frame,path)

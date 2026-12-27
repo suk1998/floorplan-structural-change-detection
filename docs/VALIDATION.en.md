@@ -13,3 +13,5 @@ Initial validation exposed an OpenCV/PaddleX dependency conflict. The compatible
 JavaScript VM tests cover ROI coordinates, move/resize/clear, shared numbers, selection, zoom and synchronized pan. Browser DOM/OS file-picker visual inspection and registration of a hosted Streamlit Cloud app are outside this validation.
 
 Publication excludes original PDFs/images, ground-truth spreadsheets, intermediate results, OCR caches, models and personal information. Two existing public symbol libraries are normalized runtime templates without original coordinates, crops or observation IDs. Local research originals remain separate. Private spatial assets are not distributed, limiting room-ownership explanations. Synthetic smoke tests are not actual-building accuracy benchmarks. Final user review remains separate.
+
+2026-12-27: [Runtime observation update / 동적 관측 연결](RUNTIME_OBSERVATIONS_2026-12-27.en.md).

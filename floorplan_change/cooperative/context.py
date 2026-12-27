@@ -17,6 +17,10 @@ from .common import uid
 
 
 def source_protocol():
+    from floorplan_change.runtime_observations.registry import current
+    if current() is not None:
+        from floorplan_change.runtime_observations import protocol
+        return protocol()
     return read(ROOT/'comparison_validation/ctx_region_projection_v1/run_01/protocol.json')
 
 

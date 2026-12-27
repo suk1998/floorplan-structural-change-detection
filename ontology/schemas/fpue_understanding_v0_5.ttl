@@ -1,0 +1,1351 @@
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix u: <https://example.org/fpue/understanding/0.5#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+u: a owl:Ontology ;
+    rdfs:label "FPUE catalog-scoped door/window/grille understanding"@en ;
+    owl:versionInfo "0.5.1-opening-catalog-and-boxed-labels" ;
+    u:applicationContractJSON "{\"boundary_origins\":[\"OBSERVED_FACE\",\"COLLINEAR_INTERPOLATION\",\"ORTHOGONAL_INTERSECTION\",\"INFERRED_CLOSURE\",\"SUPPORTED_THRESHOLD\",\"UNKNOWN\"],\"claim_states\":[\"PROPOSED\",\"SUPPORTED\",\"VERIFIED\",\"CONFLICTED\",\"REJECTED\",\"STALE\"],\"engine_profiles\":{\"GEOMETRIC\":{\"guard\":\"A closure edge is a boundary hypothesis, not a new observed Wall or physical endpoint.\",\"inputs\":[\"PrimitiveObservation\",\"TextRegion\",\"Symbol\"],\"outputs\":[\"Wall\",\"Opening\",\"PhysicalBoundary\"],\"purpose\":\"Group actual primitives into alternative Wall/Opening/Boundary hypotheses.\",\"questions\":[\"WALL_VS_DIMENSION_OR_FURNITURE\",\"LOCATE_OPENING_AND_HOST\",\"MEASURE_BOUNDARY_SUPPORT\"]},\"RELATIONAL\":{\"guard\":\"Separate connection existence/mode. Shared-region membership does not imply all-pairs direct connections.\",\"inputs\":[\"Space\",\"Opening\",\"Boundary\",\"Door\",\"Window\"],\"outputs\":[\"Connection\",\"Adjacency\",\"Hosting\",\"Installation\"],\"purpose\":\"Assemble evidence-backed direct connections, incidences and alternative topology.\",\"questions\":[\"GROUND_CONNECTION_ENDPOINTS\",\"RESOLVE_REFERENT_IDENTITY\",\"SEPARATE_IDENTITY_FROM_STABILITY\",\"GROUND_TYPE_ASSIGNMENT_REFERENCE\"]},\"SEMANTIC\":{\"guard\":\"Examples and code prefixes cannot establish new drawing facts or physical identity. A glossary is not a project schedule; a type number is not an element instance ID. A boxed label frame is annotation, not room geometry.\",\"inputs\":[\"BoxedSpaceLabelObservation\",\"BuildingElement\",\"LabelFrameObservation\",\"Space\",\"Symbol\",\"TextRegion\"],\"outputs\":[\"LabelAssociation\",\"ReferenceAssociation\",\"ElementAssociation\"],\"purpose\":\"Interpret own labels, symbols, catalog-scoped codes and functional types.\",\"questions\":[\"RESOLVE_CONNECTION_MODE\",\"RESOLVE_HAS_VS_CONTAINS\",\"RESOLVE_CATALOG_CODE\",\"INTERPRET_CLOSURE_GAP\",\"READ_MARKER_FAMILY_AND_NUMBER\",\"RESOLVE_OWN_CATALOG_ENTRY\"]},\"SPATIAL\":{\"guard\":\"Permit region proposals before all four walls/doors are known. Do not label residuals as rooms automatically.\",\"inputs\":[\"Wall\",\"Opening\",\"PhysicalBoundary\",\"LogicalBoundary\",\"InferredBoundary\",\"PhysicalFreeRegion\",\"PartitionRegion\"],\"outputs\":[\"Space\",\"PipeShaft\",\"BoundaryAssociation\",\"OpeningIncidentTo\",\"PartitionRegion\",\"UnassignedRegion\",\"RegionMembership\"],\"purpose\":\"Assemble partial spaces, service spaces, boundaries and access locations.\",\"questions\":[\"GROUND_SPACE_BOUNDARIES\",\"GROUND_SERVICE_SPACE_REFERENCE\",\"RESOLVE_ACCESS_LOCATION\",\"REVIEW_FRAGMENT_CLOSURE\",\"CHECK_RESIDUAL_COVERAGE\"]}},\"entity_parents\":{\"Boundary\":\"SpatialEntity\",\"BoundaryFragment\":\"Boundary\",\"BoxedSpaceLabelObservation\":\"ObservationGroup\",\"BuildingElement\":\"SpatialEntity\",\"ClosureBoundary\":\"InferredBoundary\",\"DimensionAnnotation\":\"Observation\",\"Door\":\"BuildingElement\",\"DrawingRegion\":\"SpatialRegion\",\"FireDoor\":\"Door\",\"FunctionalSpace\":\"Space\",\"FurnitureObservation\":\"Observation\",\"Grille\":\"BuildingElement\",\"InferredBoundary\":\"Boundary\",\"LabelFrameObservation\":\"PrimitiveObservation\",\"LogicalBoundary\":\"Boundary\",\"Observation\":null,\"OccupiedRegion\":\"SpatialRegion\",\"Opening\":\"SpatialEntity\",\"PartitionRegion\":\"SpatialRegion\",\"PhysicalBoundary\":\"Boundary\",\"PhysicalFreeRegion\":\"SpatialRegion\",\"PipeShaft\":\"ServiceSpace\",\"PrimitiveObservation\":\"Observation\",\"ServiceSpace\":\"Space\",\"ShaftEnclosure\":\"BuildingElement\",\"Space\":\"SpatialEntity\",\"SpatialEntity\":null,\"SpatialRegion\":\"SpatialEntity\",\"Symbol\":\"Observation\",\"TextRegion\":\"Observation\",\"UnassignedRegion\":\"SpatialRegion\",\"UnknownBuildingElement\":\"BuildingElement\",\"Wall\":\"BuildingElement\",\"Window\":\"BuildingElement\"},\"existence_values\":[\"PRESENT\",\"ABSENT\",\"UNKNOWN\"],\"gap_interpretations\":[\"UNKNOWN\",\"DOOR_CANDIDATE\",\"OPEN_PASSAGE_CANDIDATE\",\"MISSING_WALL_CANDIDATE\",\"OPEN_PLAN_CANDIDATE\"],\"geometry_states\":[\"POLYGON_AVAILABLE\",\"PARTIAL_BOUNDARY\",\"UNRESOLVED\"],\"grounding_states\":[\"UNBOUND\",\"PARTIAL\",\"GROUNDED\"],\"ontology_iri\":\"https://example.org/fpue/understanding/0.5#\",\"opening_type_contract\":{\"candidate_states\":[\"PROPOSED\",\"SUPPORTED\",\"CONFLICTED\",\"REJECTED\",\"STALE\"],\"catalog_origins\":[\"USER_INITIAL_GLOSSARY\",\"PROJECT_SCHEDULE\",\"PROJECT_LEGEND\"],\"definition_states\":[\"INITIAL_GLOSSARY\",\"PROJECT_DECLARED\",\"UNRESOLVED\"],\"element_categories\":[\"Door\",\"FireDoor\",\"Window\",\"Grille\"],\"groups\":[\"catalogs\",\"catalog_entries\",\"type_designations\",\"type_assignments\"],\"guards\":[\"No code-based physical identity or sameAs\",\"A missing number is not type 1\",\"Catalog definitions remain source scoped\",\"No physical material, dimensions, fire rating or passage from a code alone\",\"Supported instance assignment needs own geometric reference and project definition\"],\"reading_states\":[\"COMPLETE\",\"PARTIAL\",\"AMBIGUOUS\"],\"supported_reference_methods\":{\"EXPLICIT_INSTANCE_REFERENCE\":\"InstanceReference\",\"TRACED_LEADER\":\"LeaderLine\"}},\"operation_contracts\":{\"FRAGMENT_CLOSURE\":{\"forbidden_outputs\":[\"Wall\",\"Door\",\"Opening\"],\"meaning\":\"A proposed closed region and inferred closing edges from own fragments.\",\"outputs\":[\"PartitionRegion\",\"ClosureBoundary\"],\"requires_confirmed_door\":false,\"requires_four_observed_walls\":false},\"FREE_DOMAIN\":{\"formula\":\"F = U - union(W, C)\",\"meaning\":\"No logical threshold separator is a physical occupied wall.\",\"operands\":{\"cores\":\"Space\",\"domain\":\"DrawingRegion\",\"occupied\":\"OccupiedRegion\"},\"outputs\":[\"PhysicalFreeRegion\"]},\"REGION_INTERPRETATION\":{\"meaning\":\"Separate semantic proposal supported by own labels/context; no region computation implied.\",\"outputs\":[\"FunctionalSpace\"]},\"RESIDUAL_DIFFERENCE\":{\"formula\":\"R_unassigned = F - union(P_i)\",\"meaning\":\"Missing rooms remain unassigned; never automatically LivingRoom/OpenPlan.\",\"operands\":{\"free_region\":\"PhysicalFreeRegion\",\"partitions\":\"PartitionRegion\"},\"outputs\":[\"UnassignedRegion\"]}},\"product_function_mapping\":{\"ArchitecturalGeometry\":{\"profiles\":[\"GEOMETRIC\",\"SEMANTIC\"]},\"Observation\":{\"profiles\":[\"SEMANTIC\"],\"supplies\":[\"raw observations\"]},\"RelationalStructuralUnderstanding\":{\"profiles\":[\"RELATIONAL\",\"SEMANTIC\"]},\"SpatialUnderstanding\":{\"profiles\":[\"SPATIAL\",\"SEMANTIC\"]}},\"region_kinds\":[\"PARTITIONED\",\"SHARED\",\"UNASSIGNED\",\"UNKNOWN\"],\"relation_contracts\":{\"Adjacency\":{\"evidence\":[\"nearby geometry/shared boundary\"],\"implies_connection\":false,\"source\":[\"SpatialEntity\"],\"symmetric\":true,\"target\":[\"SpatialEntity\"]},\"BoundaryAssociation\":{\"evidence\":[\"physical face or logical boundary subset, never label bbox\"],\"source\":[\"Space\"],\"target\":[\"Boundary\"]},\"BoundaryOfElement\":{\"evidence\":[\"observed face/segment and parent hypothesis\"],\"source\":[\"PhysicalBoundary\"],\"target\":[\"Wall\",\"ShaftEnclosure\"]},\"BoundarySupport\":{\"evidence\":[\"supporting face/fragment; no physical wall assertion from closure\"],\"source\":[\"Boundary\"],\"target\":[\"Boundary\"]},\"Connection\":{\"evidence\":[\"distinct space hypotheses\",\"own source frame\",\"mode-specific evidence\"],\"missing_evidence\":\"KEEP_HYPOTHESIS_AND_REQUEST_GROUNDING\",\"mode_evidence\":{\"Door\":[\"door/opening and both space sides\"],\"OpenPassage\":[\"actual passage and both space sides; missing door pixels are insufficient\"],\"OpenPlan\":[\"shared partition and functional grounding; no mandatory single opening\"],\"Unknown\":[\"retain existence and mode as separate unresolved claims\"]},\"modes\":[\"Door\",\"OpenPassage\",\"OpenPlan\",\"Unknown\"],\"source\":[\"Space\"],\"symmetric\":true,\"target\":[\"Space\"],\"via\":[\"Door\",\"Opening\"]},\"Containment\":{\"evidence\":[\"observed containment scope and geometry\"],\"source\":[\"Space\"],\"target\":[\"BuildingElement\"]},\"ElementAssociation\":{\"evidence\":[\"association observation\"],\"implies_containment\":false,\"source\":[\"Space\"],\"target\":[\"BuildingElement\",\"Opening\"]},\"Hosting\":{\"evidence\":[\"observed opening in host boundary\"],\"source\":[\"Wall\"],\"target\":[\"Opening\"]},\"Installation\":{\"evidence\":[\"physical filler/assembly associated with observed opening\"],\"source\":[\"Door\",\"Window\",\"Grille\"],\"target\":[\"Opening\"]},\"LabelAssociation\":{\"evidence\":[\"own text and grounded referent; text extent is not room geometry\"],\"source\":[\"TextRegion\"],\"target\":[\"Space\",\"Symbol\"]},\"OpeningIncidentTo\":{\"evidence\":[\"same-frame side/region support\"],\"source\":[\"Opening\"],\"target\":[\"Space\"]},\"PartitionOf\":{\"evidence\":[\"partition derivation; logical separators are not occupied walls\"],\"source\":[\"PartitionRegion\"],\"target\":[\"PhysicalFreeRegion\"]},\"ReferenceAssociation\":{\"evidence\":[\"actual reference/leader/corresponding opening, not nearest code\"],\"source\":[\"Symbol\"],\"target\":[\"BuildingElement\",\"Opening\"]},\"RegionBoundary\":{\"evidence\":[\"observed or explicitly inferred segment, with provenance\"],\"source\":[\"SpatialRegion\"],\"target\":[\"Boundary\"]},\"RegionMembership\":{\"evidence\":[\"same-frame region association, not an individual space polygon\"],\"source\":[\"Space\"],\"target\":[\"SpatialRegion\"]}},\"schema_version\":\"0.5.1-opening-catalog-and-boxed-labels\",\"scope\":\"versioned ontology and candidate validation; no automatic live engine migration\",\"space_label_contract\":{\"boxed_label_class\":\"BoxedSpaceLabelObservation\",\"candidate_term_property\":\"candidateSpaceTerm\",\"frame_class\":\"LabelFrameObservation\",\"frame_is_room_boundary\":false,\"frame_property\":\"boxedLabelFrameObservation\",\"space_instance_requires_independent_grounding\":true,\"text_property\":\"boxedLabelTextRegion\"},\"version\":\"fpue_opening_type_hypotheses/0.5.1\"}" ;
+    u:applicationContractSHA256 "07606b7e8288bf770a52e20e2ab29d02809171c845337ab96db9baab1994bed1" .
+
+u:Adjacency a owl:Class .
+
+u:AdjacencyHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:BoundaryAssociationHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:BoundaryOfElementHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:BoundaryOrigin_COLLINEAR_INTERPOLATION a u:BoundaryOrigin .
+
+u:BoundaryOrigin_INFERRED_CLOSURE a u:BoundaryOrigin .
+
+u:BoundaryOrigin_OBSERVED_FACE a u:BoundaryOrigin .
+
+u:BoundaryOrigin_ORTHOGONAL_INTERSECTION a u:BoundaryOrigin .
+
+u:BoundaryOrigin_SUPPORTED_THRESHOLD a u:BoundaryOrigin .
+
+u:BoundaryOrigin_UNKNOWN a u:BoundaryOrigin .
+
+u:BoundarySupportHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:ClaimStatus_CONFLICTED a u:ClaimStatus .
+
+u:ClaimStatus_PROPOSED a u:ClaimStatus .
+
+u:ClaimStatus_REJECTED a u:ClaimStatus .
+
+u:ClaimStatus_STALE a u:ClaimStatus .
+
+u:ClaimStatus_SUPPORTED a u:ClaimStatus .
+
+u:ClaimStatus_VERIFIED a u:ClaimStatus .
+
+u:ClosureDerivation a owl:Class ;
+    rdfs:comment "May propose a closed region from fragments before door recognition or four complete observed walls. Never outputs a Wall." ;
+    rdfs:subClassOf u:Derivation .
+
+u:CodeFamily_AG a u:CodeFamilyConcept ;
+    u:codeFamily "AG" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Grille ;
+    u:familyFunction "Ventilation" ;
+    u:familyMaterial u:MaterialConcept_Aluminum .
+
+u:CodeFamily_AW a u:CodeFamilyConcept ;
+    u:codeFamily "AW" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Window ;
+    u:familyMaterial u:MaterialConcept_Aluminum .
+
+u:CodeFamily_FSD a u:CodeFamilyConcept ;
+    u:codeFamily "FSD" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_FireDoor ;
+    u:familyFunction "FireProtection" ;
+    u:familyMaterial u:MaterialConcept_Steel .
+
+u:CodeFamily_PD a u:CodeFamilyConcept ;
+    u:codeFamily "PD" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Door ;
+    u:familyMaterial u:MaterialConcept_Plastic .
+
+u:CodeFamily_PW a u:CodeFamilyConcept ;
+    u:codeFamily "PW" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Window ;
+    u:familyMaterial u:MaterialConcept_Plastic .
+
+u:CodeFamily_SD a u:CodeFamilyConcept ;
+    u:codeFamily "SD" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Door ;
+    u:familyMaterial u:MaterialConcept_Steel .
+
+u:CodeFamily_WD a u:CodeFamilyConcept ;
+    u:codeFamily "WD" ;
+    u:familyDefinitionSource "schema.py:BASE_ELEMENT_CODES; USER_INITIAL_GLOSSARY" ;
+    u:familyEntityType u:EntityType_Door ;
+    u:familyMaterial u:MaterialConcept_Wood .
+
+u:ComparisonContext a owl:Class .
+
+u:ConnectionMode_Door a u:ConnectionMode .
+
+u:ConnectionMode_OpenPassage a u:ConnectionMode .
+
+u:ConnectionMode_OpenPlan a u:ConnectionMode .
+
+u:ConnectionMode_Unknown a u:ConnectionMode .
+
+u:Containment a owl:Class .
+
+u:ContainmentHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:DerivationOperation_FRAGMENT_CLOSURE a u:DerivationOperation .
+
+u:DerivationOperation_FREE_DOMAIN a u:DerivationOperation .
+
+u:DerivationOperation_REGION_INTERPRETATION a u:DerivationOperation .
+
+u:DerivationOperation_RESIDUAL_DIFFERENCE a u:DerivationOperation .
+
+u:DirectionFrameKind_DRAWING_LOCAL a u:DirectionFrameKind .
+
+u:DirectionFrameKind_GEOGRAPHIC a u:DirectionFrameKind .
+
+u:DirectionFrameKind_UNKNOWN a u:DirectionFrameKind .
+
+u:ElementAssociationHypothesis a owl:Class ;
+    rdfs:comment "General has association; does not entail physical containment." ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:Engine_GEOMETRIC a u:EngineProfile ;
+    u:engineName "GEOMETRIC" ;
+    u:profileJSON "{\"guard\": \"A closure edge is a boundary hypothesis, not a new observed Wall or physical endpoint.\", \"inputs\": [\"PrimitiveObservation\", \"TextRegion\", \"Symbol\"], \"outputs\": [\"Wall\", \"Opening\", \"PhysicalBoundary\"], \"purpose\": \"Group actual primitives into alternative Wall/Opening/Boundary hypotheses.\", \"questions\": [\"WALL_VS_DIMENSION_OR_FURNITURE\", \"LOCATE_OPENING_AND_HOST\", \"MEASURE_BOUNDARY_SUPPORT\"]}" .
+
+u:Engine_RELATIONAL a u:EngineProfile ;
+    u:engineName "RELATIONAL" ;
+    u:profileJSON "{\"guard\": \"Separate connection existence/mode. Shared-region membership does not imply all-pairs direct connections.\", \"inputs\": [\"Space\", \"Opening\", \"Boundary\", \"Door\", \"Window\"], \"outputs\": [\"Connection\", \"Adjacency\", \"Hosting\", \"Installation\"], \"purpose\": \"Assemble evidence-backed direct connections, incidences and alternative topology.\", \"questions\": [\"GROUND_CONNECTION_ENDPOINTS\", \"RESOLVE_REFERENT_IDENTITY\", \"SEPARATE_IDENTITY_FROM_STABILITY\"]}" .
+
+u:Engine_SEMANTIC a u:EngineProfile ;
+    u:engineName "SEMANTIC" ;
+    u:profileJSON "{\"guard\": \"Examples and code prefixes cannot establish new drawing facts or physical identity.\", \"inputs\": [\"TextRegion\", \"Symbol\", \"Space\", \"BuildingElement\"], \"outputs\": [\"LabelAssociation\", \"ReferenceAssociation\", \"ElementAssociation\"], \"purpose\": \"Interpret own labels, symbols, catalog-scoped codes and functional types.\", \"questions\": [\"RESOLVE_CONNECTION_MODE\", \"RESOLVE_HAS_VS_CONTAINS\", \"RESOLVE_CATALOG_CODE\", \"INTERPRET_CLOSURE_GAP\"]}" .
+
+u:Engine_SPATIAL a u:EngineProfile ;
+    u:engineName "SPATIAL" ;
+    u:profileJSON "{\"guard\": \"Permit region proposals before all four walls/doors are known. Do not label residuals as rooms automatically.\", \"inputs\": [\"Wall\", \"Opening\", \"PhysicalBoundary\", \"LogicalBoundary\", \"InferredBoundary\", \"PhysicalFreeRegion\", \"PartitionRegion\"], \"outputs\": [\"Space\", \"PipeShaft\", \"BoundaryAssociation\", \"OpeningIncidentTo\", \"PartitionRegion\", \"UnassignedRegion\", \"RegionMembership\"], \"purpose\": \"Assemble partial spaces, service spaces, boundaries and access locations.\", \"questions\": [\"GROUND_SPACE_BOUNDARIES\", \"GROUND_SERVICE_SPACE_REFERENCE\", \"RESOLVE_ACCESS_LOCATION\", \"REVIEW_FRAGMENT_CLOSURE\", \"CHECK_RESIDUAL_COVERAGE\"]}" .
+
+u:EntityType_Boundary a u:EntityType ;
+    u:denotesClass u:Boundary .
+
+u:EntityType_BoundaryFragment a u:EntityType ;
+    u:denotesClass u:BoundaryFragment .
+
+u:EntityType_BuildingElement a u:EntityType ;
+    u:denotesClass u:BuildingElement .
+
+u:EntityType_ClosureBoundary a u:EntityType ;
+    u:denotesClass u:ClosureBoundary .
+
+u:EntityType_DimensionAnnotation a u:EntityType ;
+    u:denotesClass u:DimensionAnnotation .
+
+u:EntityType_DrawingRegion a u:EntityType ;
+    u:denotesClass u:DrawingRegion .
+
+u:EntityType_FunctionalSpace a u:EntityType ;
+    u:denotesClass u:FunctionalSpace .
+
+u:EntityType_FurnitureObservation a u:EntityType ;
+    u:denotesClass u:FurnitureObservation .
+
+u:EntityType_InferredBoundary a u:EntityType ;
+    u:denotesClass u:InferredBoundary .
+
+u:EntityType_LogicalBoundary a u:EntityType ;
+    u:denotesClass u:LogicalBoundary .
+
+u:EntityType_Observation a u:EntityType ;
+    u:denotesClass u:Observation .
+
+u:EntityType_OccupiedRegion a u:EntityType ;
+    u:denotesClass u:OccupiedRegion .
+
+u:EntityType_Opening a u:EntityType ;
+    u:denotesClass u:Opening .
+
+u:EntityType_PartitionRegion a u:EntityType ;
+    u:denotesClass u:PartitionRegion .
+
+u:EntityType_PhysicalBoundary a u:EntityType ;
+    u:denotesClass u:PhysicalBoundary .
+
+u:EntityType_PhysicalFreeRegion a u:EntityType ;
+    u:denotesClass u:PhysicalFreeRegion .
+
+u:EntityType_PipeShaft a u:EntityType ;
+    u:denotesClass u:PipeShaft .
+
+u:EntityType_PrimitiveObservation a u:EntityType ;
+    u:denotesClass u:PrimitiveObservation .
+
+u:EntityType_ServiceSpace a u:EntityType ;
+    u:denotesClass u:ServiceSpace .
+
+u:EntityType_ShaftEnclosure a u:EntityType ;
+    u:denotesClass u:ShaftEnclosure .
+
+u:EntityType_Space a u:EntityType ;
+    u:denotesClass u:Space .
+
+u:EntityType_SpatialEntity a u:EntityType ;
+    u:denotesClass u:SpatialEntity .
+
+u:EntityType_SpatialRegion a u:EntityType ;
+    u:denotesClass u:SpatialRegion .
+
+u:EntityType_Symbol a u:EntityType ;
+    u:denotesClass u:Symbol .
+
+u:EntityType_TextRegion a u:EntityType ;
+    u:denotesClass u:TextRegion .
+
+u:EntityType_UnassignedRegion a u:EntityType ;
+    u:denotesClass u:UnassignedRegion .
+
+u:EntityType_UnknownBuildingElement a u:EntityType ;
+    u:denotesClass u:UnknownBuildingElement .
+
+u:EntityType_Wall a u:EntityType ;
+    u:denotesClass u:Wall .
+
+u:ExistenceValue_ABSENT a u:ExistenceValue .
+
+u:ExistenceValue_PRESENT a u:ExistenceValue .
+
+u:ExistenceValue_UNKNOWN a u:ExistenceValue .
+
+u:FreeDomainDerivation a owl:Class ;
+    rdfs:subClassOf u:Derivation .
+
+u:GapInterpretation_DOOR_CANDIDATE a u:GapInterpretation .
+
+u:GapInterpretation_MISSING_WALL_CANDIDATE a u:GapInterpretation .
+
+u:GapInterpretation_OPEN_PASSAGE_CANDIDATE a u:GapInterpretation .
+
+u:GapInterpretation_OPEN_PLAN_CANDIDATE a u:GapInterpretation .
+
+u:GapInterpretation_UNKNOWN a u:GapInterpretation .
+
+u:GeometryState_PARTIAL_BOUNDARY a u:GeometryState .
+
+u:GeometryState_POLYGON_AVAILABLE a u:GeometryState .
+
+u:GeometryState_UNRESOLVED a u:GeometryState .
+
+u:GroundingStatus_GROUNDED a u:GroundingStatus .
+
+u:GroundingStatus_PARTIAL a u:GroundingStatus .
+
+u:GroundingStatus_UNBOUND a u:GroundingStatus .
+
+u:HostingHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:InstallationHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:LabelAssociationHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:OpeningIncidentToHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:PartitionOfHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:PropertyChangeHypothesis a owl:Class ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:PropertyKind_AccessLocation a u:PropertyKind .
+
+u:PropertyKind_CatalogTypeCode a u:PropertyKind .
+
+u:PropertyKind_Connectivity a u:PropertyKind .
+
+u:PropertyKind_Existence a u:PropertyKind .
+
+u:PropertyKind_GeometricStability a u:PropertyKind .
+
+u:PropertyKind_Geometry a u:PropertyKind .
+
+u:PropertyKind_Label a u:PropertyKind .
+
+u:PropertyKind_PhysicalIdentity a u:PropertyKind .
+
+u:ReachabilityHypothesis a owl:Class ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:RegionBoundaryHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:RegionInterpretationDerivation a owl:Class ;
+    rdfs:subClassOf u:Derivation .
+
+u:RegionKind_PARTITIONED a u:RegionKind .
+
+u:RegionKind_SHARED a u:RegionKind .
+
+u:RegionKind_UNASSIGNED a u:RegionKind .
+
+u:RegionKind_UNKNOWN a u:RegionKind .
+
+u:RegionMembershipHypothesis a owl:Class ;
+    rdfs:comment "Association with a region, not an inferred boundary, containment fact, or all-pairs connection." ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:SpaceTerm_%EA%B0%80%EC%A1%B1%EC%9A%95%EC%8B%A4 a u:SpaceTerm ;
+    u:canonicalLabel "가족욕실"@ko .
+
+u:SpaceTerm_%EA%B1%B0%EC%8B%A4 a u:SpaceTerm ;
+    u:canonicalLabel "거실"@ko .
+
+u:SpaceTerm_%EB%8B%A4%EC%9A%A9%EB%8F%84%EC%8B%A4 a u:SpaceTerm ;
+    u:canonicalLabel "다용도실"@ko .
+
+u:SpaceTerm_%EB%93%9C%EB%A0%88%EC%8A%A4%EB%A3%B8 a u:SpaceTerm ;
+    u:canonicalLabel "드레스룸"@ko .
+
+u:SpaceTerm_%EB%B0%9C%EC%BD%94%EB%8B%881 a u:SpaceTerm ;
+    u:canonicalLabel "발코니1"@ko .
+
+u:SpaceTerm_%EB%B6%80%EB%B6%80%EC%9A%95%EC%8B%A4 a u:SpaceTerm ;
+    u:canonicalLabel "부부욕실"@ko .
+
+u:SpaceTerm_%EC%8B%A4%EC%99%B8%EA%B8%B0%EC%8B%A4 a u:SpaceTerm ;
+    u:canonicalLabel "실외기실"@ko .
+
+u:SpaceTerm_%EC%A3%BC%EB%B0%A9%2F%EC%8B%9D%EB%8B%B9 a u:SpaceTerm ;
+    u:canonicalLabel "주방/식당"@ko .
+
+u:SpaceTerm_%EC%B9%A8%EC%8B%A41 a u:SpaceTerm ;
+    u:canonicalLabel "침실1"@ko .
+
+u:SpaceTerm_%EC%B9%A8%EC%8B%A42 a u:SpaceTerm ;
+    u:canonicalLabel "침실2"@ko .
+
+u:SpaceTerm_%EC%B9%A8%EC%8B%A43 a u:SpaceTerm ;
+    u:canonicalLabel "침실3"@ko .
+
+u:SpaceTerm_%ED%8C%AC%ED%8A%B8%EB%A6%AC a u:SpaceTerm ;
+    u:canonicalLabel "팬트리"@ko .
+
+u:SpaceTerm_%ED%95%98%ED%96%A5%EC%8B%9D%ED%94%BC%EB%82%9C%EA%B5%AC a u:SpaceTerm ;
+    u:canonicalLabel "하향식피난구"@ko .
+
+u:SpaceTerm_%ED%98%84%EA%B4%80 a u:SpaceTerm ;
+    u:canonicalLabel "현관"@ko .
+
+u:SpaceType_Balcony a u:SpaceType .
+
+u:SpaceType_Bathroom a u:SpaceType .
+
+u:SpaceType_Bedroom a u:SpaceType .
+
+u:SpaceType_DressingRoom a u:SpaceType .
+
+u:SpaceType_Entrance a u:SpaceType .
+
+u:SpaceType_EvacuationArea a u:SpaceType .
+
+u:SpaceType_KitchenDining a u:SpaceType .
+
+u:SpaceType_LivingRoom a u:SpaceType .
+
+u:SpaceType_OutdoorUnitRoom a u:SpaceType .
+
+u:SpaceType_Pantry a u:SpaceType .
+
+u:SpaceType_UtilityRoom a u:SpaceType .
+
+u:StabilityClaim a owl:Class ;
+    rdfs:subClassOf u:Claim .
+
+u:aboutProperty a owl:ObjectProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range u:PropertyKind .
+
+u:accessBoundary a owl:ObjectProperty ;
+    rdfs:domain u:AccessLocationHypothesis ;
+    rdfs:range u:BoundaryHypothesis .
+
+u:accessConnection a owl:ObjectProperty ;
+    rdfs:domain u:AccessLocationHypothesis ;
+    rdfs:range u:ConnectionHypothesis .
+
+u:accessSpace a owl:ObjectProperty ;
+    rdfs:domain u:AccessLocationHypothesis ;
+    rdfs:range u:SpaceHypothesis .
+
+u:adjacentTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:comment "Physical fact vocabulary only. Never materialized from a candidate or made transitive." ;
+    rdfs:domain u:SpatialEntity ;
+    rdfs:range u:SpatialEntity .
+
+u:applicationContractJSON a owl:AnnotationProperty .
+
+u:applicationContractSHA256 a owl:AnnotationProperty .
+
+u:assignmentDesignation a owl:ObjectProperty ;
+    rdfs:domain u:TypeAssignmentHypothesis ;
+    rdfs:range u:TypeDesignationHypothesis .
+
+u:assignmentElement a owl:ObjectProperty ;
+    rdfs:domain u:TypeAssignmentHypothesis ;
+    rdfs:range u:ElementHypothesis .
+
+u:assignmentEntry a owl:ObjectProperty ;
+    rdfs:domain u:TypeAssignmentHypothesis ;
+    rdfs:range u:CatalogEntry .
+
+u:assignmentReference a owl:ObjectProperty ;
+    rdfs:domain u:TypeAssignmentHypothesis ;
+    rdfs:range u:ReferenceAssociationHypothesis .
+
+u:assignmentScope a owl:DatatypeProperty ;
+    rdfs:domain u:TypeAssignmentHypothesis ;
+    rdfs:range xsd:string .
+
+u:assumptionsJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range xsd:string .
+
+u:boundaryOf a owl:ObjectProperty ;
+    rdfs:domain u:PhysicalBoundary ;
+    rdfs:range u:BuildingElement .
+
+u:boundaryOrigin a owl:ObjectProperty ;
+    rdfs:domain u:BoundaryHypothesis ;
+    rdfs:range u:BoundaryOrigin .
+
+u:canonicalLabel a owl:DatatypeProperty ;
+    rdfs:domain u:SpaceTerm ;
+    rdfs:range rdfs:Literal .
+
+u:canonicalTypeCode a owl:DatatypeProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range xsd:string .
+
+u:catalogDefinitionJSON a owl:DatatypeProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:catalogEvidence a owl:ObjectProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range u:ExternalEvidenceRecord .
+
+u:catalogOrigin a owl:DatatypeProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range xsd:string .
+
+u:catalogScope a owl:DatatypeProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range xsd:string .
+
+u:catalogSourcePage a owl:DatatypeProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range xsd:integer .
+
+u:catalogSourceSHA256 a owl:DatatypeProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range xsd:string .
+
+u:catalogTypeName a owl:DatatypeProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:claimPredicate a owl:DatatypeProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range xsd:string .
+
+u:claimScope a owl:DatatypeProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range xsd:string .
+
+u:claimStatus a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:ClaimStatus .
+
+u:claimSubject a owl:ObjectProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range u:Record .
+
+u:claimValueJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range xsd:string .
+
+u:codeFamily a owl:DatatypeProperty ;
+    rdfs:domain u:CodeFamilyConcept ;
+    rdfs:range xsd:string .
+
+u:codeReadingState a owl:DatatypeProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range xsd:string .
+
+u:connectedTo a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:comment "Physical fact vocabulary only. Never materialized from a candidate or made transitive." ;
+    rdfs:domain u:Space ;
+    rdfs:range u:Space .
+
+u:connectionMode a owl:ObjectProperty ;
+    rdfs:domain u:ConnectionHypothesis ;
+    rdfs:range u:ConnectionMode .
+
+u:coordinateUnit a owl:DatatypeProperty ;
+    rdfs:domain u:CoordinateFrame ;
+    rdfs:range xsd:string .
+
+u:criteriaVersion a owl:DatatypeProperty ;
+    rdfs:domain u:VerificationRecord ;
+    rdfs:range xsd:string .
+
+u:declaredEntityType a owl:ObjectProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range u:EntityType .
+
+u:declaredFunction a owl:DatatypeProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:declaredMaterial a owl:ObjectProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range u:MaterialConcept .
+
+u:definedInDocument a owl:ObjectProperty ;
+    rdfs:domain u:Catalog ;
+    rdfs:range u:SourceDocument .
+
+u:definitionStatus a owl:DatatypeProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:denotesClass a owl:AnnotationProperty .
+
+u:dependsOn a owl:ObjectProperty ;
+    rdfs:comment "Dependency for explicit invalidation, not independent supporting evidence or a truth implication." ;
+    rdfs:domain u:Record ;
+    rdfs:range u:Record .
+
+u:derivationInput a owl:ObjectProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range u:Record .
+
+u:derivationOperation a owl:ObjectProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range u:DerivationOperation .
+
+u:derivationOutput a owl:ObjectProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range u:EntityHypothesis .
+
+u:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:Record .
+
+u:designationEntry a owl:ObjectProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range u:CatalogEntry .
+
+u:designationSymbol a owl:ObjectProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range u:ObservationHypothesis .
+
+u:directionFrameKind a owl:ObjectProperty ;
+    rdfs:domain u:AccessLocationHypothesis ;
+    rdfs:range u:DirectionFrameKind .
+
+u:engineName a owl:DatatypeProperty ;
+    rdfs:domain u:EngineProfile ;
+    rdfs:range xsd:string .
+
+u:entryFamily a owl:ObjectProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range u:CodeFamilyConcept .
+
+u:entryTypeNumber a owl:DatatypeProperty ;
+    rdfs:comment "Preserve the printed type number as a string. It is not a count or physical instance ID." ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:existenceClaim a owl:ObjectProperty ;
+    rdfs:domain u:ConnectionHypothesis ;
+    rdfs:range u:ExistenceClaim .
+
+u:existenceValue a owl:ObjectProperty ;
+    rdfs:domain u:ExistenceClaim ;
+    rdfs:range u:ExistenceValue .
+
+u:familyDefinitionSource a owl:DatatypeProperty ;
+    rdfs:domain u:CodeFamilyConcept ;
+    rdfs:range xsd:string .
+
+u:familyEntityType a owl:ObjectProperty ;
+    rdfs:domain u:CodeFamilyConcept ;
+    rdfs:range u:EntityType .
+
+u:familyFunction a owl:DatatypeProperty ;
+    rdfs:domain u:CodeFamilyConcept ;
+    rdfs:range xsd:string .
+
+u:familyMaterial a owl:ObjectProperty ;
+    rdfs:domain u:CodeFamilyConcept ;
+    rdfs:range u:MaterialConcept .
+
+u:frameId a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+u:gapInterpretation a owl:ObjectProperty ;
+    rdfs:domain u:BoundaryHypothesis ;
+    rdfs:range u:GapInterpretation .
+
+u:geometryJSON a owl:DatatypeProperty ;
+    rdfs:domain u:GeometryEvidence ;
+    rdfs:range xsd:string .
+
+u:geometryState a owl:ObjectProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range u:GeometryState .
+
+u:groundingStatus a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:GroundingStatus .
+
+u:hasClaim a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:Claim .
+
+u:hasSourceDocument a owl:ObjectProperty ;
+    rdfs:domain u:GraphSnapshot ;
+    rdfs:range u:SourceDocument .
+
+u:hasSpaceType a owl:ObjectProperty ;
+    rdfs:domain u:Space ;
+    rdfs:range u:SpaceType .
+
+u:hasVerification a owl:ObjectProperty ;
+    rdfs:domain u:Claim ;
+    rdfs:range u:VerificationRecord .
+
+u:hypothesisGeometry a owl:ObjectProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range u:GeometryEvidence .
+
+u:inCatalog a owl:ObjectProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range u:Catalog .
+
+u:inFrame a owl:ObjectProperty ;
+    rdfs:domain u:GeometryEvidence ;
+    rdfs:range u:CoordinateFrame .
+
+u:inSnapshot a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:GraphSnapshot .
+
+u:independentEvidence a owl:ObjectProperty ;
+    rdfs:domain u:VerificationRecord ;
+    rdfs:range u:ExternalEvidenceRecord .
+
+u:invalidatedBy a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:Record .
+
+u:inventoryComplete a owl:DatatypeProperty ;
+    rdfs:domain u:ResidualDifferenceDerivation ;
+    rdfs:range xsd:boolean .
+
+u:labelHypothesis a owl:DatatypeProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range rdfs:Literal .
+
+u:memberHypothesis a owl:ObjectProperty ;
+    rdfs:domain u:AlternativeHypothesisSet ;
+    rdfs:range u:Hypothesis .
+
+u:memberObservation a owl:ObjectProperty ;
+    rdfs:domain u:ObservationGroup ;
+    rdfs:range u:Observation .
+
+u:modeClaim a owl:ObjectProperty ;
+    rdfs:domain u:ConnectionHypothesis ;
+    rdfs:range u:ConnectionModeClaim .
+
+u:namedOperandsJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range xsd:string .
+
+u:observationType a owl:DatatypeProperty ;
+    rdfs:domain u:ObservationRecord ;
+    rdfs:range xsd:string .
+
+u:observedFamily a owl:DatatypeProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range xsd:string .
+
+u:observedTypeNumber a owl:DatatypeProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range xsd:string .
+
+u:readingState a owl:DatatypeProperty ;
+    rdfs:comment "COMPLETE, PARTIAL, or AMBIGUOUS reading of the printed family/number designation." ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range xsd:string .
+
+u:operationParametersJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Derivation ;
+    rdfs:range xsd:string .
+
+u:origin a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+u:physicalOpening a owl:ObjectProperty ;
+    rdfs:domain u:Connection ;
+    rdfs:range u:Opening .
+
+u:predicateJSON a owl:DatatypeProperty ;
+    rdfs:domain u:RelationHypothesis ;
+    rdfs:range xsd:string .
+
+u:profileJSON a owl:DatatypeProperty ;
+    rdfs:domain u:EngineProfile ;
+    rdfs:range xsd:string .
+
+u:proposedCatalogEntry a owl:ObjectProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range u:CatalogEntry .
+
+u:proposedEntityType a owl:ObjectProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range u:EntityType .
+
+u:proposedSpaceType a owl:ObjectProperty ;
+    rdfs:domain u:SpaceHypothesis ;
+    rdfs:range u:SpaceType .
+
+u:question a owl:DatatypeProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range xsd:string .
+
+u:rawTypeCode a owl:DatatypeProperty ;
+    rdfs:domain u:EntityHypothesis ;
+    rdfs:range xsd:string .
+
+u:readingObservation a owl:ObjectProperty ;
+    rdfs:domain u:TypeDesignationHypothesis ;
+    rdfs:range u:ObservationRecord .
+
+u:recordId a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+u:recordJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range xsd:string .
+
+u:refHypothesis a owl:ObjectProperty ;
+    rdfs:domain u:EntityCorrespondenceHypothesis ;
+    rdfs:range u:EntityHypothesis .
+
+u:refutedBy a owl:ObjectProperty ;
+    rdfs:domain u:Hypothesis ;
+    rdfs:range u:Record .
+
+u:regionKind a owl:ObjectProperty ;
+    rdfs:domain u:RegionHypothesis ;
+    rdfs:range u:RegionKind .
+
+u:relationSource a owl:ObjectProperty ;
+    rdfs:domain u:RelationHypothesis ;
+    rdfs:range u:EntityHypothesis .
+
+u:relationTarget a owl:ObjectProperty ;
+    rdfs:domain u:RelationHypothesis ;
+    rdfs:range u:EntityHypothesis .
+
+u:requestExecutable a owl:DatatypeProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range xsd:boolean .
+
+u:requestReason a owl:DatatypeProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range xsd:string .
+
+u:requestStatus a owl:DatatypeProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range xsd:string .
+
+u:requestSubject a owl:ObjectProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range u:Record .
+
+u:requestedEngine a owl:ObjectProperty ;
+    rdfs:domain u:EvidenceRequest ;
+    rdfs:range u:EngineProfile .
+
+u:separatesSpace a owl:ObjectProperty ;
+    rdfs:domain u:Boundary ;
+    rdfs:range u:Space .
+
+u:snapshotContextJSON a owl:DatatypeProperty ;
+    rdfs:domain u:GraphSnapshot ;
+    rdfs:range xsd:string .
+
+u:sourceEvidenceJSON a owl:DatatypeProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range xsd:string .
+
+u:sourceKind a owl:DatatypeProperty ;
+    rdfs:domain u:SourceDocument ;
+    rdfs:range xsd:string .
+
+u:sourceLine a owl:DatatypeProperty ;
+    rdfs:domain u:SourceStatement ;
+    rdfs:range xsd:integer .
+
+u:sourcePath a owl:DatatypeProperty ;
+    rdfs:domain u:SourceDocument ;
+    rdfs:range xsd:string .
+
+u:sourceRole a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+u:sourceSHA256 a owl:DatatypeProperty ;
+    rdfs:domain u:SourceDocument ;
+    rdfs:range xsd:string .
+
+u:sourceText a owl:DatatypeProperty ;
+    rdfs:domain u:SourceStatement ;
+    rdfs:range xsd:string .
+
+u:spaceOrdinalHypothesis a owl:DatatypeProperty ;
+    rdfs:domain u:SpaceHypothesis ;
+    rdfs:range xsd:integer .
+
+u:spaceRoleHypothesis a owl:DatatypeProperty ;
+    rdfs:domain u:SpaceHypothesis ;
+    rdfs:range xsd:string .
+
+u:supportedByGeometry a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:GeometryEvidence .
+
+u:supportedByStatement a owl:ObjectProperty ;
+    rdfs:domain u:Record ;
+    rdfs:range u:SourceStatement .
+
+u:targetHypothesis a owl:ObjectProperty ;
+    rdfs:domain u:EntityCorrespondenceHypothesis ;
+    rdfs:range u:EntityHypothesis .
+
+u:typeCode a owl:DatatypeProperty ;
+    rdfs:domain u:CatalogEntry ;
+    rdfs:range xsd:string .
+
+u:unknownCoverageJSON a owl:DatatypeProperty ;
+    rdfs:domain u:ResidualDifferenceDerivation ;
+    rdfs:range xsd:string .
+
+u:variant a owl:DatatypeProperty ;
+    rdfs:domain u:GraphSnapshot ;
+    rdfs:range xsd:string .
+
+u:verifiedScope a owl:DatatypeProperty ;
+    rdfs:domain u:VerificationRecord ;
+    rdfs:range xsd:string .
+
+u:viaEntityHypothesis a owl:ObjectProperty ;
+    rdfs:domain u:ConnectionHypothesis ;
+    rdfs:range u:EntityHypothesis .
+
+u:viaOpeningHypothesis a owl:ObjectProperty ;
+    rdfs:domain u:ConnectionHypothesis ;
+    rdfs:range u:OpeningHypothesis .
+
+u:AlternativeHypothesisSet a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:BoundaryFragment a owl:Class ;
+    rdfs:subClassOf u:Boundary .
+
+u:ClosureBoundary a owl:Class ;
+    rdfs:comment "Inferred closing edge, possibly a door/passage/missed wall. Its physical meaning may remain unknown." ;
+    rdfs:subClassOf u:InferredBoundary .
+
+u:ConnectionModeClaim a owl:Class ;
+    rdfs:subClassOf u:Claim .
+
+u:DimensionAnnotation a owl:Class ;
+    rdfs:subClassOf u:Observation .
+
+u:DrawingRegion a owl:Class ;
+    rdfs:subClassOf u:SpatialRegion .
+
+u:ElementHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:ElementType a owl:Class ;
+    owl:disjointWith u:ArchitecturalEntity .
+
+u:EntityType_FireDoor a u:EntityType ;
+    u:denotesClass u:FireDoor .
+
+u:EntityType_Grille a u:EntityType ;
+    u:denotesClass u:Grille .
+
+u:FireDoor a owl:Class ;
+    rdfs:subClassOf u:Door .
+
+u:FunctionalSpace a owl:Class ;
+    rdfs:comment "Semantic space associated with a region. An individual polygon may be unknown while a shared region is referenced." ;
+    rdfs:subClassOf u:Space .
+
+u:FurnitureObservation a owl:Class ;
+    rdfs:subClassOf u:Observation .
+
+u:Grille a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:LogicalBoundary a owl:Class ;
+    rdfs:subClassOf u:Boundary .
+
+u:MaterialConcept_Wood a u:MaterialConcept .
+
+u:ObservationGroup a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:ObservationHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:OccupiedRegion a owl:Class ;
+    rdfs:subClassOf u:SpatialRegion .
+
+u:OpeningHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:PartitionRegion a owl:Class ;
+    rdfs:comment "Region formed with observed boundaries and explicitly inferred logical separators." ;
+    rdfs:subClassOf u:SpatialRegion .
+
+u:PhysicalFreeRegion a owl:Class ;
+    rdfs:comment "Physical free domain excluding occupied walls/cores. May connect rooms through doorways; not a functional room." ;
+    rdfs:subClassOf u:SpatialRegion .
+
+u:PipeShaft a owl:Class ;
+    rdfs:comment "Service-space/shaft volume; its enclosure walls are separate BuildingElements. PS mentions do not establish shared identity." ;
+    rdfs:subClassOf u:ServiceSpace .
+
+u:PrimitiveObservation a owl:Class ;
+    rdfs:subClassOf u:Observation .
+
+u:ReferenceAssociationHypothesis a owl:Class ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:RegionHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:ShaftEnclosure a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:Symbol a owl:Class ;
+    rdfs:subClassOf u:Observation .
+
+u:TextRegion a owl:Class ;
+    rdfs:subClassOf u:Observation .
+
+u:UnassignedRegion a owl:Class ;
+    rdfs:comment "Residual difference; can contain missed rooms/corridors/unknown areas. Not automatically a living room." ;
+    rdfs:subClassOf u:SpatialRegion .
+
+u:UnknownBuildingElement a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:Wall a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:Window a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:connectionSpace a owl:ObjectProperty ;
+    rdfs:domain u:Connection ;
+    rdfs:range u:Space .
+
+u:Connection a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass u:Space ;
+            owl:onProperty u:connectionSpace ;
+            owl:qualifiedCardinality "2"^^xsd:nonNegativeInteger ] .
+
+u:CoordinateFrame a owl:Class .
+
+u:Door a owl:Class ;
+    rdfs:subClassOf u:BuildingElement .
+
+u:EntityCorrespondenceHypothesis a owl:Class ;
+    rdfs:comment "Same physical referent is independent of geometric stability. No label/code-based sameAs." ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:EntityType_Window a u:EntityType ;
+    u:denotesClass u:Window .
+
+u:ExistenceClaim a owl:Class ;
+    rdfs:subClassOf u:Claim .
+
+u:ExternalEvidenceRecord a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:InferredBoundary a owl:Class ;
+    rdfs:subClassOf u:Boundary ;
+    owl:disjointWith u:BuildingElement .
+
+u:MaterialConcept_Aluminum a u:MaterialConcept .
+
+u:MaterialConcept_Plastic a u:MaterialConcept .
+
+u:MaterialConcept_Steel a u:MaterialConcept .
+
+u:ObservationRecord a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:Opening a owl:Class ;
+    rdfs:comment "Architectural void or access feature; not the Door/Window/Grille that may fill it." ;
+    rdfs:subClassOf u:SpatialEntity ;
+    owl:disjointWith u:BuildingElement .
+
+u:PhysicalBoundary a owl:Class ;
+    rdfs:subClassOf u:Boundary .
+
+u:ResidualDifferenceDerivation a owl:Class ;
+    rdfs:subClassOf u:Derivation .
+
+u:ServiceSpace a owl:Class ;
+    rdfs:subClassOf u:Space .
+
+u:ArchitecturalEntity a owl:Class ;
+    owl:disjointWith u:Hypothesis .
+
+u:BoundaryHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:EntityType_Door a u:EntityType ;
+    u:denotesClass u:Door .
+
+u:SourceStatement a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:AccessLocationHypothesis a owl:Class ;
+    rdfs:comment "Access location and boundary side are separate from connection endpoints and space existence. Direction frame must be explicit." ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:DirectionFrameKind a owl:Class .
+
+u:ExistenceValue a owl:Class .
+
+u:GeometryEvidence a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:GeometryState a owl:Class .
+
+u:GraphSnapshot a owl:Class ;
+    rdfs:comment "Partial positive assertions, not a complete inventory. Missing relations cannot entail removals." .
+
+u:GroundingStatus a owl:Class .
+
+u:SpaceHypothesis a owl:Class ;
+    rdfs:subClassOf u:EntityHypothesis .
+
+u:VerificationRecord a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:ConnectionMode a owl:Class .
+
+u:DerivationOperation a owl:Class .
+
+u:RegionKind a owl:Class .
+
+u:SourceDocument a owl:Class .
+
+u:TypeAssignmentHypothesis a owl:Class ;
+    rdfs:comment "An evidence-scoped hypothesis associating a distinct physical-element hypothesis with a catalog entry." ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:Boundary a owl:Class ;
+    rdfs:subClassOf u:SpatialEntity .
+
+u:ConnectionHypothesis a owl:Class ;
+    rdfs:comment "Existence and mode are separate claims. OpenPlan need not have a single physical Opening." ;
+    rdfs:subClassOf u:RelationHypothesis .
+
+u:EvidenceRequest a owl:Class ;
+    rdfs:comment "A question for a future engine call, not evidence or an automatically completed graph edge." ;
+    rdfs:subClassOf u:Record .
+
+u:GapInterpretation a owl:Class .
+
+u:MaterialConcept a owl:Class .
+
+u:SpatialRegion a owl:Class ;
+    rdfs:subClassOf u:SpatialEntity ;
+    owl:disjointWith u:Space .
+
+u:BoundaryOrigin a owl:Class .
+
+u:Catalog a owl:Class .
+
+u:ClaimStatus a owl:Class .
+
+u:EngineProfile a owl:Class .
+
+u:Observation a owl:Class ;
+    owl:disjointWith u:SpatialEntity .
+
+u:TypeDesignationHypothesis a owl:Class ;
+    rdfs:comment "Observed symbol family/number interpreted through a catalog; not an actual Door or Window." ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:PropertyKind a owl:Class .
+
+u:SpatialEntity a owl:Class ;
+    rdfs:subClassOf u:ArchitecturalEntity .
+
+u:Claim a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:Derivation a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:Space a owl:Class ;
+    rdfs:subClassOf u:SpatialEntity ;
+    owl:disjointWith u:BuildingElement .
+
+u:BuildingElement a owl:Class ;
+    rdfs:subClassOf u:SpatialEntity .
+
+u:Hypothesis a owl:Class ;
+    rdfs:subClassOf u:Record .
+
+u:CatalogEntry a owl:Class ;
+    rdfs:comment "A type within one explicitly sourced catalog. Equal code strings in different catalogs are not the same type." ;
+    rdfs:subClassOf u:ElementType .
+
+u:CodeFamilyConcept a owl:Class ;
+    rdfs:comment "User-supplied abbreviation meaning; not a project-specific specification or physical element." ;
+    owl:disjointWith u:ArchitecturalEntity .
+
+u:SpaceType a owl:Class .
+
+u:SpaceTerm a owl:Class .
+
+u:EntityHypothesis a owl:Class ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:RelationHypothesis a owl:Class ;
+    rdfs:subClassOf u:Hypothesis .
+
+u:Record a owl:Class .
+
+u:EntityType a owl:Class .
+
+u:InitialOpeningGlossary a u:Catalog ;
+    u:catalogOrigin "USER_INITIAL_GLOSSARY" ;
+    u:catalogScope "User-provided initial code glossary only; not a project legend or schedule." .
+
+u:CatalogEntry_AG_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Grille\",\"function\":\"Ventilation\",\"material\":\"Aluminum\",\"name\":\"Aluminum Grille\"}" ;
+    u:catalogTypeName "Aluminum Grille" ;
+    u:declaredEntityType u:EntityType_Grille ;
+    u:declaredFunction "Ventilation" ;
+    u:declaredMaterial u:MaterialConcept_Aluminum ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_AG ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "AG/1" .
+
+u:CatalogEntry_AW_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Aluminum\",\"name\":\"Aluminum Window\"}" ;
+    u:catalogTypeName "Aluminum Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Aluminum ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_AW ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "AW/1" .
+
+u:CatalogEntry_FSD_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"FireDoor\",\"function\":\"FireProtection\",\"material\":\"Steel\",\"name\":\"Fire Steel Door\"}" ;
+    u:catalogTypeName "Fire Steel Door" ;
+    u:declaredEntityType u:EntityType_FireDoor ;
+    u:declaredFunction "FireProtection" ;
+    u:declaredMaterial u:MaterialConcept_Steel ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_FSD ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "FSD/1" .
+
+u:CatalogEntry_PD_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Plastic\",\"name\":\"Plastic Door\"}" ;
+    u:catalogTypeName "Plastic Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PD ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PD/1" .
+
+u:CatalogEntry_PD_2 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Plastic\",\"name\":\"Plastic Door\"}" ;
+    u:catalogTypeName "Plastic Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PD ;
+    u:entryTypeNumber "2" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PD/2" .
+
+u:CatalogEntry_PD_3 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Plastic\",\"name\":\"Plastic Door\"}" ;
+    u:catalogTypeName "Plastic Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PD ;
+    u:entryTypeNumber "3" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PD/3" .
+
+u:CatalogEntry_PW_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Plastic\",\"name\":\"Plastic Window\"}" ;
+    u:catalogTypeName "Plastic Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PW ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PW/1" .
+
+u:CatalogEntry_PW_2 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Plastic\",\"name\":\"Plastic Window\"}" ;
+    u:catalogTypeName "Plastic Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PW ;
+    u:entryTypeNumber "2" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PW/2" .
+
+u:CatalogEntry_PW_3 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Plastic\",\"name\":\"Plastic Window\"}" ;
+    u:catalogTypeName "Plastic Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PW ;
+    u:entryTypeNumber "3" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PW/3" .
+
+u:CatalogEntry_PW_4 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Plastic\",\"name\":\"Plastic Window\"}" ;
+    u:catalogTypeName "Plastic Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PW ;
+    u:entryTypeNumber "4" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PW/4" .
+
+u:CatalogEntry_PW_5 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Window\",\"material\":\"Plastic\",\"name\":\"Plastic Window\"}" ;
+    u:catalogTypeName "Plastic Window" ;
+    u:declaredEntityType u:EntityType_Window ;
+    u:declaredMaterial u:MaterialConcept_Plastic ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_PW ;
+    u:entryTypeNumber "5" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "PW/5" .
+
+u:CatalogEntry_SD_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Steel\",\"name\":\"Steel Door\"}" ;
+    u:catalogTypeName "Steel Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Steel ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_SD ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "SD/1" .
+
+u:CatalogEntry_WD_1 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Wood\",\"name\":\"Wood Door\"}" ;
+    u:catalogTypeName "Wood Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Wood ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_WD ;
+    u:entryTypeNumber "1" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "WD/1" .
+
+u:CatalogEntry_WD_2 a u:CatalogEntry ;
+    u:catalogDefinitionJSON "{\"category\":\"Door\",\"material\":\"Wood\",\"name\":\"Wood Door\"}" ;
+    u:catalogTypeName "Wood Door" ;
+    u:declaredEntityType u:EntityType_Door ;
+    u:declaredMaterial u:MaterialConcept_Wood ;
+    u:definitionStatus "INITIAL_GLOSSARY" ;
+    u:entryFamily u:CodeFamily_WD ;
+    u:entryTypeNumber "2" ;
+    u:inCatalog u:InitialOpeningGlossary ;
+    u:typeCode "WD/2" .
+
+u:BoxedSpaceLabelObservation a owl:Class ;
+    rdfs:comment "Groups an OCR text region with its drawn label frame and a candidate space term. The frame is a drafting annotation, not a room boundary, wall, or room polygon." ;
+    rdfs:subClassOf u:ObservationGroup .
+
+u:LabelFrameObservation a owl:Class ;
+    rdfs:comment "Observed rectangular outline around a label; do not treat it as physical room geometry." ;
+    rdfs:subClassOf u:PrimitiveObservation .
+
+u:boxedLabelFrameObservation a owl:ObjectProperty ;
+    rdfs:domain u:BoxedSpaceLabelObservation ;
+    rdfs:range u:LabelFrameObservation ;
+    rdfs:subPropertyOf u:memberObservation .
+
+u:boxedLabelTextRegion a owl:ObjectProperty ;
+    rdfs:domain u:BoxedSpaceLabelObservation ;
+    rdfs:range u:TextRegion ;
+    rdfs:subPropertyOf u:memberObservation .
+
+u:candidateSpaceTerm a owl:ObjectProperty ;
+    rdfs:comment "A label interpretation candidate, not proof of a grounded Space instance or its geometry." ;
+    rdfs:domain u:BoxedSpaceLabelObservation ;
+    rdfs:range u:SpaceTerm .
+

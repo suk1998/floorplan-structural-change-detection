@@ -1,0 +1,58 @@
+{
+  "geometry.py": {
+    "transform": "12d347a9760543e1b2f988a1db25d37d17f1efb094d582db469e9db1f4d65253",
+    "raw_edges": "503e0d1f68d69cf32c3702b7cf92bb41e6e72cc4d364a3eaa604ec81f896ac94",
+    "curve_polyline": "d12bcabdf1bbdd0d5fd626a1134cbcf89496629fefb7d7400497d94c82c8bb79",
+    "cad_geometry": "7669beecccaa1a0ae087e9d3bf53bda0754d07168192e78d7786c86e6de201c8",
+    "pixel": "f9ad8fbd3bd2ae731c38db9ce567fed87a8eab09e3b0a8974bccbcdcdfb33780",
+    "native": "82e39899d4510148e762a0c31ceb2d6000be5e8b670157f855fdcf02219cc507",
+    "inmask": "93ee9bbf922397a1714891e1b5cb3ebcf7f482c63149db7042925f93e55d7d87",
+    "build_floor": "4ce5132bbf2f581586c5c692c7d87a6c3f5714f5891f42fd30abfa5041eb8859",
+    "wall_caps": "891220de4a2c34d9ace545f2f9acf14821a5d7fced48ef90186421fd9609ded0",
+    "radial_openings": "63b2304577533f441897ab1e685dbafe64f29235d091ab2957bf92d3a7169e8a",
+    "opening_candidates": "3ecd1dccb4573f6dde8580a7c039bd78a3fdfb42f5e3fc3f45844fb6c69a625e",
+    "window_accesses": "aa5b43f0163b556e4760898a48e4c41c9b6194dd1fae7f1a5be5459db140f06b"
+  },
+  "ctx.py": {
+    "portal_span": "2d6f1b4f5406ae8b2fa868bd816f1995dbc10251042d4ff0f89823cd078513f1",
+    "components_at_label": "171f97a53c92505c8cbfae41a912e303a850512afd8989df4204329a6be3f73d",
+    "source_ids": "08c1b5b1126ad9ced1b701f545c7bb8eac984761b827dfc5bf03122b15ce4d38",
+    "analyze": "e7d93fae8b37a470a5721d39671a4af4d3318f8551ea5bb2a1ea815ededc55e6"
+  },
+  "interface.py": {
+    "kind": "3433e7a840b0e165fbfc08c24628c2c5e0b004fdc48f0cd2b829132a94ca79bd",
+    "interface": "e2732245a594cdf7c29989906798248de0e9c3cf1b761e300ab454df6d47fc8c"
+  },
+  "boundary.py": {
+    "leaf": "a75943e7abdb9ccc3bc0d0521293f073d2da016c09487afbb0b3466225334328",
+    "wall_source": "0ed08f8c7f9efb7d5a431e211d54b2de2b9c877f115d6c54c58f023c8d747197",
+    "points_native": "aa317c349b4f51857b3551adb99be5853dcb1df55a8596bdce76853c1202e198",
+    "original_edges": "77545144f49c60dc2b32f7b06854527834701c9b0faa5e529aa303ee06d26531",
+    "line_parts": "0d7b6412ef3e07069fc3167c2d3236eb860a66973fc8ae52e894e761b94225e9",
+    "source_scope": "91bb7deaf4953d37c6f752602be8b1825a9a5493044f8c2c2c3bafd10c01871a",
+    "extract": "1975728aebdd820d7a0c13b34810635f1dde9e219260df2499d9e7d1bf9baead",
+    "ps_enclosures": "bdbfa1b232affb57775d650ba1470526e8defe06eb7f3731e4df6e2d5007ecf1",
+    "supported_render_lines": "49e45748271c46e16a95a747f0d939604e654019e5e7ee636ab1a15243110296"
+  },
+  "guides.py": {
+    "brightness": "3bb7cf19cb1cf88c69fd37a99e14f832eb52fcdb84e8fd9e195be0853c9b7af4",
+    "detect_guides": "3ff8838f406fe1a38df1dfa9058eeb94a2856aca56dd0a24f00c04c2e91166be",
+    "refine_segments": "cda9fdb88e370c654df7248c8745a6267c104de632f372985ae1a94e1d9442a6"
+  },
+  "stage1.py": {
+    "strip_shapes": "d1c3bee81f11832591e3157c03f3569fe5244ed46241c04b1caa16289ab2c714",
+    "source_alias": "cccb82a583eede243a5120af8abee77d9d6e35bf3c3598877b1e3032453b98e8",
+    "cad_candidates": "7537ddc208b2fc0f8fa3f925baf0d035289376c64581e8558305c13226facb4b"
+  },
+  "circle_mask.py": {
+    "masked_ncc": "24581b8bb99e58a363e52b98921a0daa5125e8ab917b95b942ca04abfbe3a503",
+    "_stroke": "21852dd9156e5471ad56dcc1308964a2a91f0a90cde50dd447ccba02ee3b089f",
+    "frame_masks": "a922be68c733b2b5ebd224fb66f6ffdab894ea4aa87f149417f0a8a7ea66ab12",
+    "_ink": "1dc07ff09087ea5271fe7aa7207c36f458a54331cc64ea0d8df97f93fb03de79",
+    "rank_component": "039e90d2d1c3f064ed239a6002d3682467adaa137cdd61d1582b52c4439c4fdd",
+    "combine": "10e77d96eae2bb0e22c3b30ac73d04b485eb194309a2f79a253e84d153cd2f3d"
+  },
+  "closed_guards.py": {
+    "closed_outline_guards": "8c18dbfd23c3e38ebd9317440f767875103069a44c97f265e0e4dfcc4f0fc411"
+  }
+}
