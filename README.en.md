@@ -31,7 +31,7 @@ This observation-driven approach explores how machines can develop structural an
 
 The current public release supports CPU-based execution and has been validated in Windows and Linux environments.
 
-Spatial interpretation may be limited when previously constructed observation assets are unavailable. Further generalization testing on unseen architectural drawings is required, particularly for spatial relationships and structural change classification.
+Uploaded PDFs now generate observation maps and Reference CTX at runtime; insufficient source geometry or unmatched library symbols can still limit spatial interpretation. Further generalization testing on unseen architectural drawings is required, particularly for spatial relationships and structural change classification.
 
 ## Workflow
 
