@@ -36,7 +36,8 @@ Python **3.12**를 사용합니다.
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate
 # Windows: .venv\Scripts\activate
-python -m pip install -r deploy/requirements.txt
+python -m pip install -r requirements.txt
+python scripts/check_deployment.py
 python -m streamlit run deploy/streamlit_app.py
 ```
 

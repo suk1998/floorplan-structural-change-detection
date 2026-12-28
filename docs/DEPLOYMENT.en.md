@@ -4,7 +4,11 @@
 
 Repository: `suk1998/floorplan-structural-change-detection` · Branch: `main` · Main file path: **`deploy/streamlit_app.py`** · Python: **3.12**.
 
-Community Cloud reads `deploy/requirements.txt`, which includes root requirements. Linux packages in `packages.txt` are also required. GPU, CUDA, Tesseract and external OCR services are not required by the default path.
+The sole Cloud dependency manifest is root `requirements.txt`. The entrypoint-directory forwarder was removed. Existing pins, including `threadpoolctl==3.6.0`, remain unchanged. Linux packages in `packages.txt` are also required. GPU, CUDA, Tesseract and external OCR services are not required by the default path.
+
+Install from the repository root with `python -m pip install -r requirements.txt`, then run `python scripts/check_deployment.py` with that same interpreter. Startup performs the same check and logs the actual interpreter, selected manifest, installed version and module origin. It neither installs packages at runtime nor bypasses CPU controls.
+
+If the error persists, check the selected manifest in Cloud installation logs and the Repository, Branch and Main file path settings above. After the new dependency build finishes, reboot from Manage app if the old environment remains. Refreshing the browser alone does not reinstall Python dependencies. [Fix record](DEPENDENCY_FIX_2026-12-28.en.md).
 
 The user registers the Cloud application and selects Python 3.12 in Advanced settings. No API secret is required. Uploaded PDFs are not added to GitHub, even when the repository is public.
 

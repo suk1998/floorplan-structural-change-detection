@@ -6,6 +6,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from deploy.environment_check import verify_environment
+verify_environment()
 from floorplan_change.cpu_runtime import configure_environment
 configure_environment()
 os.environ["FSCD_CLOUD_DEPLOYMENT"] = "1"

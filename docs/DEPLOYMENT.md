@@ -4,7 +4,11 @@
 
 Repository: `suk1998/floorplan-structural-change-detection` · Branch: `main` · Main file path: **`deploy/streamlit_app.py`** · Python: **3.12**.
 
-Cloud는 진입점 폴더의 `deploy/requirements.txt`를 통해 루트 requirements를 설치합니다. `packages.txt`의 Linux 라이브러리도 필요합니다. GPU·CUDA·Tesseract·외부 OCR 서비스는 기본 경로의 필수 조건이 아닙니다.
+Cloud 의존성 파일은 루트 `requirements.txt` 하나입니다. 진입점 폴더의 forwarding 파일은 제거했습니다. `threadpoolctl==3.6.0`을 포함한 기존 버전 고정은 유지하며 `packages.txt`의 Linux 라이브러리도 필요합니다. GPU·CUDA·Tesseract·외부 OCR 서비스는 기본 경로의 필수 조건이 아닙니다.
+
+설치는 저장소 루트에서 `python -m pip install -r requirements.txt`로 수행하고, `python scripts/check_deployment.py`로 해당 Python의 설치 상태를 확인합니다. 앱 시작 시에도 같은 검사를 먼저 실행하며 실제 interpreter, 선택된 manifest, 설치 버전과 모듈 경로를 Cloud 로그에 남깁니다. 실행 중 자동 pip 설치나 CPU 제한을 건너뛰는 fallback은 사용하지 않습니다.
+
+`threadpoolctl` 오류가 지속되면 Cloud 설치 로그의 선택 파일이 루트 `requirements.txt`인지, Repository·Branch·Main file path가 위 설정과 같은지 확인합니다. 새 커밋의 의존성 재설치가 끝난 뒤에도 기존 환경이 남아 있으면 Manage app에서 Reboot합니다. 브라우저 새로고침만으로 Python 의존성이 다시 설치되지는 않습니다. [의존성 수정 기록](DEPENDENCY_FIX_2026-12-28.md).
 
 Streamlit Cloud 등록은 사용자가 수행합니다. 저장소·branch·진입점을 지정한 뒤 Advanced settings의 Python을 3.12로 선택합니다. 별도 API secret은 필요하지 않습니다. 공개 저장소라도 업로드 PDF가 GitHub에 추가되지는 않습니다.
 
@@ -16,4 +20,4 @@ Streamlit Cloud 등록은 사용자가 수행합니다. 저장소·branch·진�
 
 공식 안내: [의존성](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [배포 설정](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
-CPU ?? ???? ?? ??? 2??? ?? Linux quota? ? ?? ?????. ?? ??? BLAS? ?????. ?? ? ?? ??? ?? ?? JSON?? ?? pool?CPU throttling?RSS? ?????. [??? ??](PERFORMANCE_2026-12-28.md).
+CPU 작업 스레드의 기본 상한은 2개이며 작은 Linux quota는 더 낮게 적용합니다. 이미 로드된 BLAS도 제한합니다. 배포 후 상세 검토의 성능 진단 JSON에서 실제 pool·CPU throttling·RSS를 확인하세요. [실측과 제약](PERFORMANCE_2026-12-28.md).

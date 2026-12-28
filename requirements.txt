@@ -1,3 +1,5 @@
+# Sole Community Cloud dependency manifest, including deploy/streamlit_app.py.
+# Keep dependencies here directly; do not add an entrypoint-directory forwarder.
 numpy==1.26.4
 opencv-contrib-python==4.10.0.84
 scipy==1.15.3
