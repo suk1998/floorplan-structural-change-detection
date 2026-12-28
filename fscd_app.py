@@ -16,6 +16,7 @@ from floorplan_change.ui.final_roi import HTML as ROI_HTML,CSS as ROI_CSS,JS as 
 from floorplan_change.ui.event_component import HTML,CSS,JS,event_viewer,_encoded
 from floorplan_change.quality_fusion.engine import marked
 from floorplan_change.quality_fusion.presentation import export_csv
+from floorplan_change.runtime_observations import observation_revision
 
 st.set_page_config(page_title='FSCD · 도면 변경 비교',layout='wide')
 st.title('FSCD 도면 변경 비교')
@@ -126,7 +127,17 @@ with actions[0]:
         with st.spinner('승인도의 공간과 객체 정보를 읽고 있습니다.'):
             try:
                 with cloud_analysis_lock() if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1' else nullcontext():
-                    st.session_state.understanding=understand(reference,ref_source);st.session_state.understanding_frame=reference.frame_id
+                    key=(reference.frame_id,observation_revision())
+                    prior=st.session_state.get('understanding')
+                    if prior is not None and st.session_state.get('_understanding_key')==key and not prior.runtime_packet['errors']:
+                        with Profile('reference_understanding_cache') as profile:
+                            with stage('reference_understanding_cache',hit=True):pass
+                        st.session_state._reference_cache_profile=profile.report()
+                    else:
+                        st.session_state.understanding=understand(reference,ref_source)
+                        st.session_state._understanding_key=key
+                        st.session_state.pop('_reference_cache_profile',None)
+                    st.session_state.understanding_frame=reference.frame_id
             except Exception as exc:
                 record_error('Reference 이해',exc);st.warning('공간 정보를 충분히 읽지 못했습니다. 도면의 기하 차이는 계속 비교할 수 있습니다.')
 confirmed=st.session_state.get('confirmed_roi') if both else None
@@ -208,7 +219,7 @@ with st.expander('상세 검토',expanded=False):
         st.write('실행·검증 정보');st.json(dict(user_workflow=payload.get('user_workflow'),execution=payload.get('baseline_replay'),metrics=payload.get('metrics'),errors=payload.get('errors')),expanded=False)
         if rows:st.write('선택 항목의 원본 근거와 대안');st.json(payload['interpretations'][st.session_state.selected_change-1],expanded=False)
         st.download_button('전체 상세 근거 JSON 내보내기',json.dumps(payload,ensure_ascii=False,indent=2).encode('utf8'),'change_evidence.json','application/json')
-    reports=dict(pdf_inputs=st.session_state.get('_input_profiles',{}),reference=getattr(u,'performance_profile',None),comparison=payload.get('performance_profile') if payload else None)
+    reports=dict(pdf_inputs=st.session_state.get('_input_profiles',{}),reference=getattr(u,'performance_profile',None),reference_cache=st.session_state.get('_reference_cache_profile'),comparison=payload.get('performance_profile') if payload else None)
     if any(reports.values()):
         st.write('??? ?? ???CPU????')
         st.json(reports,expanded=False)

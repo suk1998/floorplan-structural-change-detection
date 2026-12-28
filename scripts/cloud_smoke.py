@@ -48,8 +48,24 @@ def main():
         assert rows[0]==['번호','공간','변경 대상','변경 유형','변경 내용','검증 상태']
         assert len(rows)-1==len(result['events'])
         assert json.loads(outputs['change_evidence.json'])['events']==result['events']
+        diagnostics=json.loads(outputs['performance.json'])
+        assert diagnostics['comparison']['rss_peak_bytes']>0
+        assert diagnostics['comparison']['cpu_threads'] in ('1','2')
+        # A real shared predictor must retain no per-call reading state.
+        from floorplan_change.ocr_resource import reader_session,cached_reader
+        from floorplan_change.integrated.text import MODELS
+        models=Path(os.environ.get('FSCD_RUNTIME_DIR',str(ROOT/'comparison_validation/final_integration_v1')))/'runtime_models'
+        image=app.session_state._frame_cache['REFERENCE'][1].image
+        def prediction(reader):
+            return [(np.asarray(p.json['res']['rec_polys']).tolist(),list(p.json['res']['rec_texts']),
+                np.asarray(p.json['res']['rec_scores']).tolist()) for p in reader.predict(image)]
+        before=cached_reader.cache_info().hits
+        with reader_session(*MODELS['ppocrv6'],models) as first:observed_first=prediction(first)
+        with reader_session(*MODELS['ppocrv6'],models) as second:observed_second=prediction(second)
+        assert first is second and observed_first==observed_second
+        assert cached_reader.cache_info().hits>=before+2
         app.button(key='edit_roi').click().run();assert not app.exception
         assert app.button(key='analyze').disabled
-        print(json.dumps(dict(platform=sys.platform,python=sys.version.split()[0],CPU_OCR=result['baseline_replay']['raw_OCR_execution'],geometry_regions=len(result['changes']),events=len(result['events']),PNG=True,CSV_6_columns=True,selection=True,ROI_invalidation=True,saved_experiment_result_used=False),indent=2))
+        print(json.dumps(dict(platform=sys.platform,python=sys.version.split()[0],CPU_OCR=result['baseline_replay']['raw_OCR_execution'],geometry_regions=len(result['changes']),events=len(result['events']),PNG=True,CSV_6_columns=True,selection=True,ROI_invalidation=True,shared_CPU_reader_reused=True,repeat_prediction_identical=True,performance_export=True,saved_experiment_result_used=False),indent=2))
 
 if __name__=='__main__':main()

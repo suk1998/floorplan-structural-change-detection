@@ -41,6 +41,7 @@ def main():
         with stage('outputs'):
             png=cv2.imencode('.png',marked(frames[1].image,payload,'target',g))[1].tobytes();csv=export_csv(payload['rows'])
     reports={'cold':profile.report()}
+    (out/'cold_profile.json').write_text(json.dumps(reports['cold'],indent=2),encoding='utf8')
     (out/'result.json').write_text(json.dumps(payload,ensure_ascii=False),encoding='utf8')
     (out/'unified_reference.json').write_text(json.dumps(u.runtime_packet['unified'],ensure_ascii=False),encoding='utf8')
     (out/'target_changes.png').write_bytes(png);(out/'changes.csv').write_bytes(csv)
@@ -56,6 +57,8 @@ def main():
         with Profile('actual_pdf_warm_comparison') as warm:
             repeat,rg=analyze(*frames,sources,args.roi,u)
         reports['warm']=warm.report()
+        (out/'warm_profile.json').write_text(json.dumps(reports['warm'],indent=2),encoding='utf8')
+        (out/'warm_semantic_result.json').write_text(json.dumps(canonical(plain(repeat)),ensure_ascii=False,sort_keys=True),encoding='utf8')
         assert canonical(plain(repeat))==evidence,'Warm semantic output differs'
         assert np.array_equal(g['added_mask'],rg['added_mask']) and np.array_equal(g['removed_mask'],rg['removed_mask'])
     failure={k:payload[k] for k in ('constraint_failure','cooperative_failure','explanation_failure') if payload.get(k)}

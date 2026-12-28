@@ -23,6 +23,20 @@ def upload(data,name):return UploadedFile(UploadedFileRec(name,name,'application
 class FinalUIAppTests(unittest.TestCase):
     def app(self):return AppTest.from_file(str(APP),default_timeout=30).run()
 
+    def test_repeated_reference_understanding_reuses_same_uploaded_observations(self):
+        from test_runtime_observations import symbol_pdf
+        from floorplan_change.runtime_observations import prepare
+        data,_=symbol_pdf();ref=upload(data,'reference.pdf')
+        with patch('streamlit.file_uploader',side_effect=lambda label,**kw:ref if label=='승인도 PDF' else None),patch(
+            'floorplan_change.ui.final_workflow.prepare',wraps=prepare) as observed:
+            app=self.app();app.button(key='understand').click().run()
+            self.assertFalse(app.exception);self.assertEqual(observed.call_count,1)
+            labels=[s['candidate'] for s in app.session_state.understanding.labels]
+            app.button(key='understand').click().run()
+            self.assertFalse(app.exception);self.assertEqual(observed.call_count,1)
+            self.assertEqual(labels,[s['candidate'] for s in app.session_state.understanding.labels])
+            self.assertEqual(app.session_state._reference_cache_profile['stage_calls']['reference_understanding_cache'],1)
+
     def test_empty_inputs_only_offer_upload_and_disabled_actions(self):
         app=self.app();self.assertFalse(app.exception)
         self.assertEqual(len(app.get('file_uploader')),2)
