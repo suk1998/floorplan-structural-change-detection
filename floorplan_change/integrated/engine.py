@@ -13,7 +13,7 @@ from floorplan_change import Config, run_pipeline
 from floorplan_change.ui.event_view import customer_rows, export_csv, raster_customer_events, render_events
 from research_tools.object_relation_semantics.geometry_contract import annotate_geometry_events
 from .assets import Understanding, map_for_frame
-from .native import NativeIndex
+from .native import native_index as NativeIndex
 from .text import observe_changes
 
 

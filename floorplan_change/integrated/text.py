@@ -1,4 +1,6 @@
 """Reuse existing local PP-OCR and T1 without ontology or geometric suppression."""
+from floorplan_change.performance import measured,stage
+
 import hashlib
 import json
 import os
@@ -13,55 +15,56 @@ from comparison_validation.stage07_evidence_fusion.integrated_runner import text
 from .assets import ROOT
 
 
+@measured('ocr_inference')
 def local_observations(reference, target, geometry, cache):
     """Same existing PP-OCR views/adapter; isolate model runtime writes locally.
 
     Paddle mutates inference.yml during loading. Original model and research
     directories remain read-only, so only runtime model copies are supplied.
     """
-    from paddleocr import PaddleOCR
     from floorplan_change.coordinates import transform_mask
     from floorplan_change.text_observation import make_ocr_views, map_view_polygon_to_native
-    models = ROOT/'comparison_validation/final_integration_v1/runtime_models'
+    models = Path(os.environ.get('FSCD_RUNTIME_DIR',str(ROOT/'comparison_validation/final_integration_v1')))/'runtime_models'
     for name in MODELS['ppocrv6']:
         dest = models/name
         if not dest.exists():
             shutil.copytree(Path.home()/'.paddlex/official_models'/name, dest)
     det, rec = MODELS['ppocrv6']
-    reader = PaddleOCR(text_detection_model_name=det, text_detection_model_dir=str(models/det),
-        text_recognition_model_name=rec, text_recognition_model_dir=str(models/rec),
-        use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False,
-        enable_mkldnn=False, device='cpu')
     target_roi = np.asarray(geometry['subject_roi_mask'], dtype=bool)
     reference_roi = transform_mask(target_roi, geometry['alignment_result'].target_to_reference,
         source=target.native_coordinate, destination=reference.native_coordinate)
-    records, timing = [], []
-    for frame, mask in ((reference, reference_roi), (target, target_roi)):
-        for view in make_ocr_views(frame.image, mask):
-            if view.method not in ('FULL_ROI', 'OVERLAPPING_TILE'):
-                continue
-            start = time.perf_counter()
-            for page in reader.predict(view.image):
-                payload = page.json['res']
-                for index, (polygon, text, score) in enumerate(zip(payload['rec_polys'], payload['rec_texts'], payload['rec_scores'], strict=True)):
-                    native = map_view_polygon_to_native(polygon, view)
-                    xs, ys = native[:, 0], native[:, 1]
-                    identity = ['ppocrv6', frame.frame_id, view.view_id, index, native.tolist(), str(text)]
-                    oid = 'stage07-ocr:'+hashlib.sha256(json.dumps(identity, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()[:20]
-                    records.append({'observation_id':oid, 'engine_id':'ppocrv6', 'model_version':det+'+'+rec,
-                        'frame_role':frame.role, 'frame_id':frame.frame_id, 'coordinate_id':frame.native_coordinate.coordinate_id,
-                        'source_view':view.method, 'source_view_id':view.view_id, 'native_polygon':native.tolist(),
-                        'native_bbox_xyxy_edge':[float(xs.min()),float(ys.min()),float(xs.max()),float(ys.max())],
-                        'raw_text':str(text), 'engine_score':float(score), 'execution_status':'SUCCEEDED',
-                        'source_lineage':[frame.source_sha256,view.view_id]})
-            timing.append({'role':frame.role, 'view':view.view_id, 'seconds':time.perf_counter()-start})
-            print('existing-ppocrv6', frame.role, view.view_id, 'observations',len(records),flush=True)
+    from floorplan_change.ocr_resource import reader_session
+    with reader_session(det,rec,models) as reader:
+        records, timing = [], []
+        for frame, mask in ((reference, reference_roi), (target, target_roi)):
+            for view in make_ocr_views(frame.image, mask):
+                if view.method not in ('FULL_ROI', 'OVERLAPPING_TILE'):
+                    continue
+                start = time.perf_counter()
+                with stage('ocr_view',role=frame.role,view=view.view_id):
+                    pages=list(reader.predict(view.image))
+                for page in pages:
+                    payload = page.json['res']
+                    for index, (polygon, text, score) in enumerate(zip(payload['rec_polys'], payload['rec_texts'], payload['rec_scores'], strict=True)):
+                        native = map_view_polygon_to_native(polygon, view)
+                        xs, ys = native[:, 0], native[:, 1]
+                        identity = ['ppocrv6', frame.frame_id, view.view_id, index, native.tolist(), str(text)]
+                        oid = 'stage07-ocr:'+hashlib.sha256(json.dumps(identity, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()[:20]
+                        records.append({'observation_id':oid, 'engine_id':'ppocrv6', 'model_version':det+'+'+rec,
+                            'frame_role':frame.role, 'frame_id':frame.frame_id, 'coordinate_id':frame.native_coordinate.coordinate_id,
+                            'source_view':view.method, 'source_view_id':view.view_id, 'native_polygon':native.tolist(),
+                            'native_bbox_xyxy_edge':[float(xs.min()),float(ys.min()),float(xs.max()),float(ys.max())],
+                            'raw_text':str(text), 'engine_score':float(score), 'execution_status':'SUCCEEDED',
+                            'source_lineage':[frame.source_sha256,view.view_id]})
+                timing.append({'role':frame.role, 'view':view.view_id, 'seconds':time.perf_counter()-start})
+                print('existing-ppocrv6', frame.role, view.view_id, 'observations',len(records),flush=True)
     doc = {'observations':records, 'timing':timing, 'original_models_modified':False,
            'adapter_basis':'stage07 observe_independently; same models, views, mapping and identity'}
     (cache/'ppocrv6_live_observations.json').write_text(json.dumps(doc,ensure_ascii=False,indent=2),encoding='utf-8')
     return records
 
 
+@measured('ocr_and_text_comparison')
 def observe_changes(reference, target, geometry):
     model_root = Path.home()/'.paddlex/official_models'
     if any(not (model_root/m).is_dir() for m in MODELS['ppocrv6']):
@@ -70,7 +73,7 @@ def observe_changes(reference, target, geometry):
         MODELS['ppocrv6'], hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
         hashlib.sha256((ROOT/'comparison_validation/stage07_evidence_fusion/run_live_ocr.py').read_bytes()).hexdigest()]
     key = hashlib.sha256(repr(key_data).encode()).hexdigest()
-    cache = ROOT/'comparison_validation/final_integration_v1/ocr_cache'/key
+    cache = Path(os.environ.get('FSCD_RUNTIME_DIR',str(ROOT/'comparison_validation/final_integration_v1')))/'ocr_cache'/key
     destination = cache/'ppocrv6_live_observations.json'
     if destination.exists():
         doc = json.loads(destination.read_text(encoding='utf-8'))

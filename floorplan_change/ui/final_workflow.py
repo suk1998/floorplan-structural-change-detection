@@ -8,6 +8,7 @@ from floorplan_change.integrated.engine import compare as existing_live_baseline
 from floorplan_change.quality_fusion.engine import compare,understand_reference,default_config
 from floorplan_change.runtime_observations import prepare
 from floorplan_change.runtime_observations.registry import scope
+from floorplan_change.performance import Profile,current_profile,resources,optimized,stage
 
 UI_VERSION='fscd-user-ui/1'
 
@@ -40,6 +41,8 @@ def roi_scope(reference_sha,target_frame):
 def reset_analysis(state):
     for key in ('comparison','geometry','analysis_fingerprint','selected_change','result_table'):
         state.pop(key,None)
+    for key in list(state.get('_display_cache',{})):
+        if key[0] in ('target_png','evidence'):state['_display_cache'].pop(key,None)
 
 
 def clear_inputs(state):
@@ -87,7 +90,7 @@ def live_baseline(reference,target,sources,config):
         raster_executed_on_current_frames=True,raw_OCR_execution=value.get('text_observation_evidence',{}).get('status'))
 
 
-def analyze(reference,target,sources,bounds,understanding=None):
+def _analyze(reference,target,sources,bounds,understanding=None):
     if not valid_bounds(bounds):raise ValueError('비교할 영역을 먼저 지정하고 확인해주세요.')
     if len(sources)!=2 or any(hashlib.sha256(source[1]).hexdigest()!=frame.source_sha256 for source,frame in zip(sources,(reference,target))):
         raise ValueError('PDF 입력이 변경되었습니다. 파일과 페이지를 다시 확인해주세요.')
@@ -99,8 +102,15 @@ def analyze(reference,target,sources,bounds,understanding=None):
             path=Path(folder)/(role+'.pdf');path.write_bytes(data);paths.append(path)
         prior=getattr(understanding,'runtime_packet',None)
         rp=prior if prior and prior['frame_id']==reference.frame_id else prepare(reference,sources[0][1])
-        tp=prepare(target,sources[1][1])
-        with scope([rp,tp]):
+        from floorplan_change.runtime_observations import observation_revision
+        revision=observation_revision()
+        cached=rp.get('_target_packet_cache') if optimized() else None
+        if cached and cached['key']==(target.frame_id,revision):
+            with stage('unified_map_cache',hit=True,role=target.role):tp=cached['packet']
+        else:
+            tp=prepare(target,sources[1][1])
+            if optimized() and not tp['errors']:rp['_target_packet_cache']=dict(key=(target.frame_id,revision),packet=tp)
+        with resources(),scope([rp,tp]):
             value,geometry=compare(reference,target,paths,config=config,understanding=understanding,
                 semantic_enabled=True,fusion_enabled=True,constraints_enabled=True,baseline_provider=live_baseline)
         value['runtime_observation_generation']=[dict(frame_id=p['frame_id'],counts=p['unified']['counts'],
@@ -118,8 +128,30 @@ def analyze(reference,target,sources,bounds,understanding=None):
     return value,geometry
 
 
-def understand(frame,source):
+def _understand(frame,source):
     with tempfile.TemporaryDirectory(prefix='fscd_reference_input_') as folder:
         path=Path(folder)/'reference.pdf';path.write_bytes(source[1])
         packet=prepare(frame,source[1])
         with scope([packet]):return understand_reference(frame,path)
+
+
+def analyze(reference,target,sources,bounds,understanding=None):
+    if current_profile() is not None:return _analyze(reference,target,sources,bounds,understanding)
+    try:
+        with Profile('difference_analysis') as profile:
+            value,geometry=_analyze(reference,target,sources,bounds,understanding)
+    except Exception as exc:
+        exc.performance_profile=profile.report();raise
+    value['performance_profile']=profile.report()
+    return value,geometry
+
+
+def understand(frame,source):
+    if current_profile() is not None:return _understand(frame,source)
+    try:
+        with Profile('reference_understanding') as profile:
+            value=_understand(frame,source)
+    except Exception as exc:
+        exc.performance_profile=profile.report();raise
+    value.performance_profile=profile.report()
+    return value

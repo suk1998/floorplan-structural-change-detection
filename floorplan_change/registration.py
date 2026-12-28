@@ -1,4 +1,6 @@
 """Fit one global Ref -> Target transform to shared, spatially distributed content."""
+from floorplan_change.performance import measured,stage
+
 import cv2
 import numpy as np
 from .roi import roi_mask
@@ -397,6 +399,7 @@ def _align_reference(reference, target, cfg):
     return aligned, support, reliable, roi, info
 
 
+@measured('registration')
 def align_reference_result(reference, target, cfg):
     """Return all masks from the shared alignment implementation."""
     return _align_reference(reference, target, cfg)

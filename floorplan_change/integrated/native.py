@@ -1,5 +1,6 @@
 """Reuse native PDF observations and tile queries, without space segmentation."""
 from collections import Counter
+from floorplan_change.performance import measured
 
 import numpy as np
 from shapely.geometry import LineString, box
@@ -12,6 +13,7 @@ from research_tools.hex_tile_experiment.model import tile_geometry
 
 
 class NativeIndex:
+    @measured("native_geometry_index")
     def __init__(self, frame, source, alignment, roi_polygon):
         self.frame = frame
         metadata, doc, text, masks, seconds = extract(frame, source, roi_polygon, alignment, alignment.comparable_mask.shape)
@@ -64,3 +66,16 @@ class NativeIndex:
         return {'native_removed_support_pixels': int(removed.sum()), 'native_added_support_pixels': int(added.sum()),
                 'status': 'SOURCE_SUPPORT_DIAGNOSTIC_VISIBILITY_UNVERIFIED',
                 'native_only_support_is_not_automatically_a_structural_event': True}
+
+
+def native_index(frame,source,alignment,roi_polygon):
+    from floorplan_change.performance import request_cache,stage
+    cache=request_cache()
+    key=('native',frame.frame_id,alignment.reference_to_target.matrix.tobytes(),
+        alignment.target_to_reference.matrix.tobytes(),np.asarray(roi_polygon).tobytes(),
+        alignment.comparable_mask.shape)
+    if cache is not None and key in cache:
+        with stage('native_geometry_index_cache',hit=True,role=frame.role):return cache[key]
+    value=NativeIndex(frame,source,alignment,roi_polygon)
+    if cache is not None:cache[key]=value
+    return value

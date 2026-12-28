@@ -1,5 +1,7 @@
 """Recheck original wall faces and portal sides using the existing CTX functions."""
 from collections import Counter
+from floorplan_change.performance import measured,stage
+
 import copy
 import math
 from pathlib import Path
@@ -190,7 +192,8 @@ def side_query(model,span,offset,material_start_offset=None):
     return sides
 
 
-def build_reference(u,local_only=False):
+@measured('ctx_and_object_relations')
+def _build_reference(u,local_only=False):
     """Reuse floor/CTX algorithms; supplement inputs only with source-verified observations."""
     data=frame_sources(u)
     if data is None:return u,{'status':'OBSERVATIONS_UNAVAILABLE'},None
@@ -216,9 +219,10 @@ def build_reference(u,local_only=False):
     env['nearest_points']=nearest_points
     env['re']=re;exec(compile(ast.fix_missing_locations(ast.Module(body=more,type_ignores=[])),'<existing-window-source-query>','exec'),env)
     with pymupdf.open(u._source_pdf) as pdf:
-        windows=env['cad_geometry'](pdf[u.frame.page_index].get_drawings(),u.frame.pdf_metadata.page_to_native.matrix,
+        drawings=pdf[u.frame.page_index].get_drawings()
+        windows=env['cad_geometry'](drawings,u.frame.pdf_metadata.page_to_native.matrix,
             domain,u.frame.frame_id,protocol['floor_rules']['window_source_layer_leaf_regex'],data['source_group'])
-        doors=env['cad_geometry'](pdf[u.frame.page_index].get_drawings(),u.frame.pdf_metadata.page_to_native.matrix,
+        doors=env['cad_geometry'](drawings,u.frame.pdf_metadata.page_to_native.matrix,
             domain,u.frame.frame_id,protocol['floor_rules']['door_source_layer_leaf_regex'],data['source_group'])
     caps=env['wall_caps'](data['records'],guards,data['boundary']['modal_stroke_native_px'],protocol['floor_rules'])
     opening_layer=dict(layer,guide_classification_groups=[])
@@ -296,6 +300,34 @@ def build_reference(u,local_only=False):
     return u,record,model
 
 
+def build_reference(u,local_only=False):
+    from floorplan_change.performance import optimized,stage
+    import hashlib
+    packet=getattr(u,'runtime_packet',None)
+    from floorplan_change.runtime_observations import observation_revision
+    key=(u.frame.frame_id,observation_revision())
+    excluded={'frame','runtime_packet','_source_pdf','_shapes','_tree','performance_profile'}
+    memo={id(u.frame):u.frame}
+    if packet is not None:
+        memo[id(packet)]=packet
+        for name in ('unified','opening','boundary','raw','cad','pairs'):
+            if packet.get(name) is not None:memo[id(packet[name])]=packet[name]
+    saved=packet.get('_reference_ctx_cache') if packet is not None else None
+    for fields in (vars(u),saved['fields'] if saved else {}):
+        env=fields.get('_constraint_model',{}).get('env')
+        if env is not None:memo[id(env)]=env
+    if optimized() and not local_only and saved is not None and saved['key']==key:
+        with stage('ctx_and_object_relations_cache',hit=True,role=u.frame.role):
+            u.__dict__.update(copy.deepcopy(saved['fields'],memo))
+            u._shapes=[o['_shape'] for o in u.objects];u._tree=STRtree(u._shapes)
+            return u,copy.deepcopy(saved['record']),u._constraint_model
+    result=_build_reference(u,local_only)
+    if optimized() and not local_only and packet is not None and isinstance(result,tuple) and result[2] is not None:
+        if result[2].get('env') is not None:memo[id(result[2]['env'])]=result[2]['env']
+        packet['_reference_ctx_cache']=dict(key=key,fields=copy.deepcopy({k:v for k,v in vars(u).items() if k not in excluded},memo),record=copy.deepcopy(result[1]))
+    return result
+
+
 def record_objects(u,model):
     """Direct sides belong to the actual aperture, never its nearby label."""
     objects=[]
@@ -332,6 +364,7 @@ def record_objects(u,model):
     u._shapes=[o['_shape'] for o in u.objects];u._tree=STRtree(u._shapes)
 
 
+@measured('target_local_relations')
 def target_model(u):
     model=build_reference(u,local_only=True)
     if model is None or isinstance(model,tuple):return None

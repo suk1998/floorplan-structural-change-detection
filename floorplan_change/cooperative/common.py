@@ -82,9 +82,8 @@ class VisualEvidence:
         return mask & self.valid
 
     def inspect(self,bounds,exclude=None):
-        mask=self.mask(bounds)
-        if exclude is not None:mask &= ~exclude
-        counts={k:{'added':int((a&mask).sum()),'removed':int((r&mask).sum())} for k,(a,r) in self.channels.items()}
+        area,mask=self.local_mask(bounds,exclude)
+        counts={k:{'added':int((a[area]&mask).sum()),'removed':int((r[area]&mask).sum())} for k,(a,r) in self.channels.items()}
         # T2_A and T2_C are complementary descriptions of the same pixels,
         # never independent votes. Both retain the original 1px local tolerance.
         support=max(sum(counts[k].values()) for k in ('T2_A','T2_C'))
@@ -94,11 +93,20 @@ class VisualEvidence:
                 'same_pixel_parent':True,'local_warp_fitted':False}
 
     def surrounding_similarity(self,bounds,exclude=None):
-        mask=self.mask(bounds)
-        if exclude is not None:mask &= ~exclude
-        rg,tg=self.ink_reference,self.ink_target
+        area,mask=self.local_mask(bounds,exclude)
+        rg,tg=self.ink_reference[area],self.ink_target[area]
         r,t=rg&mask,tg&mask
-        nr,nt=self.near_reference,self.near_target
+        nr,nt=self.near_reference[area],self.near_target[area]
         denominator=int(r.sum()+t.sum())
         if not denominator:return None
         return float(((r&nt).sum()+(t&nr).sum())/denominator)
+
+    def local_mask(self,bounds,exclude):
+        # Exactly the same integer pixel domain as mask(); avoid full-page temporaries.
+        x,y,a,b=bounds;h,w=self.valid.shape
+        x,y=max(0,int(np.floor(x))),max(0,int(np.floor(y)))
+        a,b=min(w,int(np.ceil(a))),min(h,int(np.ceil(b)))
+        area=np.s_[y:b,x:a] if x<a and y<b else np.s_[0:0,0:0]
+        mask=self.valid[area]
+        if exclude is not None:mask=mask & ~exclude[area]
+        return area,mask

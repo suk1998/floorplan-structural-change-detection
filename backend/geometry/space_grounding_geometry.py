@@ -1,6 +1,8 @@
 """Geometry observations, not architectural truth. All lengths are native pixels."""
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass
+from floorplan_change.performance import measured,stage
+
 import math
 
 import cv2
@@ -85,8 +87,9 @@ def fit_arc(control):
         'endpoints':[q[0].tolist(),q[-1].tolist()],'polyline':q.tolist()}
 
 
-def vector_observations(page,matrix):
-    paths=page.get_drawings();segments=[];arcs=[];symbols=[];rectangles=[];types=Counter();widths=Counter()
+@measured('native_geometry_observations')
+def vector_observations(page,matrix,drawings=None):
+    paths=page.get_drawings() if drawings is None else drawings;segments=[];arcs=[];symbols=[];rectangles=[];types=Counter();widths=Counter()
     for index,path in enumerate(paths):
         items=path['items'];curve_count=sum(i[0]=='c' for i in items)
         path_id=f'pdf_path:{index}';width=float(path.get('width') or 0)*np.linalg.norm(np.asarray(matrix)[:2,0])

@@ -1,6 +1,8 @@
 """Integrated constrained fusion with raw-preserving fallbacks and optional semantics."""
 from copy import deepcopy
 from dataclasses import asdict
+from floorplan_change.performance import measured,stage
+
 import hashlib
 from pathlib import Path
 import time
@@ -15,7 +17,7 @@ from floorplan_change.cooperative.correspondence import match_anchors
 from floorplan_change.cooperative.discovery import anchor_changes,recheck_raw_text,closed_guard_movements,unmatched_observations
 from floorplan_change.cooperative.events import fuse_events
 from floorplan_change.integrated.engine import digest
-from floorplan_change.integrated.native import NativeIndex
+from floorplan_change.integrated.native import native_index as NativeIndex
 from floorplan_change.integrated.assets import read,opening_for_frame
 from floorplan_change.difference import difference_masks
 from floorplan_change.constraint_fusion.spaces import ReliableUnderstanding,build_reference,target_model,understand_reference
@@ -69,6 +71,7 @@ def raster_audit(g,cfg,proposals):
         suppression_records=g['rejected_candidates'],config=asdict(cfg),original_masks_unchanged=True),masks
 
 
+@measured('cooperative_fusion')
 def compare(reference,target,sources,*,config=None,understanding=None,semantic_enabled=True,output_dir=None,fusion_enabled=True,constraints_enabled=True,baseline_provider=None):
     started=time.perf_counter();cfg=config or default_config(target)
     base,g,replay=(baseline_provider or load_baseline)(reference,target,sources,cfg);raw_digest=digest(base['events'])

@@ -1,4 +1,6 @@
 from pathlib import Path
+from floorplan_change.performance import measured,stage
+
 import hashlib
 import json
 from typing import Literal
@@ -54,6 +56,7 @@ def _effective_page_rotation(matrix, page_size, rotated_rect):
     return effective
 
 
+@measured('pdf_render')
 def _render_pdf(data, page, zoom):
     if not .5 <= zoom <= 4:
         raise ValueError("PDF 배율은 0.5~4여야 합니다.")

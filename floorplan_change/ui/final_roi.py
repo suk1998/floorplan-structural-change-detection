@@ -52,9 +52,9 @@ export default function({data,parentElement,setStateValue}) {
 """
 
 
-def roi_picker(component,image,scope,bounds,on_selection_change):
+def roi_picker(component,image,scope,bounds,on_selection_change,encoded=None):
     points=None
     if bounds:
         x,y,a,b=bounds;points=[[x,y],[a,y],[a,b],[x,b]]
-    return component(data=dict(image=_encoded(image),image_id=scope,points=points),
+    return component(data=dict(image=encoded if encoded is not None else _encoded(image),image_id=scope,points=points),
         key='roi_picker_'+scope,on_selection_change=on_selection_change)

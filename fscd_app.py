@@ -1,6 +1,11 @@
 """FSCD user review UI. Run: python -m streamlit run fscd_app.py"""
 import hashlib,json,os
 from threading import Lock
+from contextlib import nullcontext
+from collections import OrderedDict
+from floorplan_change.cpu_runtime import configure_environment,configure_opencv
+from floorplan_change.performance import Profile,stage
+configure_environment();configure_opencv()
 import cv2
 import numpy as np
 import streamlit as st
@@ -8,7 +13,7 @@ from floorplan_change.registration import AlignmentError
 from floorplan_change.ui.pdf_loader import load_frame_bytes,pdf_count
 from floorplan_change.ui.final_workflow import UI_VERSION,analyze,understand,sync_inputs,clear_inputs,reset_analysis,accept_roi,fingerprint
 from floorplan_change.ui.final_roi import HTML as ROI_HTML,CSS as ROI_CSS,JS as ROI_JS,roi_picker
-from floorplan_change.ui.event_component import HTML,CSS,JS,event_viewer
+from floorplan_change.ui.event_component import HTML,CSS,JS,event_viewer,_encoded
 from floorplan_change.quality_fusion.engine import marked
 from floorplan_change.quality_fusion.presentation import export_csv
 
@@ -27,15 +32,23 @@ def prepare_cloud_models():
     return ensure_cloud_models()
 
 
-@st.cache_data(show_spinner=False,max_entries=8)
-def frame_bytes(data,name,role,page):return load_frame_bytes(data,name,role,page=page,zoom=2.)
+def frame_bytes(data,name,role,page):
+    key=(hashlib.sha256(data).hexdigest(),role,page,2.)
+    cache=st.session_state.setdefault('_frame_cache',{})
+    if role in cache and cache[role][0]==key:
+        with stage('pdf_frame_cache',hit=True,role=role):return cache[role][1]
+    frame=load_frame_bytes(data,name,role,page=page,zoom=2.)
+    cache[role]=(key,frame)
+    return frame
 
 
-@st.cache_data(show_spinner=False,max_entries=16)
+@st.cache_data(show_spinner=False,max_entries=4)
 def page_count(data):return pdf_count(data)
 
 
 def input_changed(reference=False):
+    st.session_state.pop('_display_cache',None)
+    st.session_state.setdefault('_frame_cache',{}).pop('REFERENCE' if reference else 'TARGET',None)
     if reference:clear_inputs(st.session_state)
     else:
         reset_analysis(st.session_state)
@@ -43,7 +56,7 @@ def input_changed(reference=False):
 
 
 def record_error(stage,exc):
-    st.session_state.setdefault('ui_errors',[]).append(dict(stage=stage,type=type(exc).__name__,message=str(exc)))
+    st.session_state.setdefault('ui_errors',[]).append(dict(stage=stage,type=type(exc).__name__,message=str(exc),performance_profile=getattr(exc,'performance_profile',None)))
 
 
 def load_input(file,role):
@@ -53,11 +66,25 @@ def load_input(file,role):
         count=page_count(data)
         page=int(st.number_input(role+' 페이지',min_value=1,max_value=count,value=1,step=1,key='page_'+role+'_'+sha))
         st.caption(f'{file.name} · {count}페이지 중 {page}페이지')
-        return frame_bytes(data,file.name,role.upper(),page),(file.name,data)
+        with Profile('pdf_input_'+role) as profile:
+            frame=frame_bytes(data,file.name,role.upper(),page)
+        previous=st.session_state.setdefault('_input_profiles',{}).get(role,{})
+        report=profile.report()
+        st.session_state._input_profiles[role]=dict(latest=report,last_render=report if any(r['stage']=='pdf_render' for r in report['stages']) else previous.get('last_render'))
+        return frame,(file.name,data)
     except Exception as exc:
         record_error(role+' PDF 입력',exc)
         st.error('PDF를 불러오지 못했습니다. 파일 상태와 암호 설정, 선택한 페이지를 확인해주세요.')
         return None,None
+
+
+def display_asset(key,create):
+    cache=st.session_state.setdefault('_display_cache',OrderedDict())
+    if key not in cache:
+        cache[key]=create()
+        while len(cache)>6:cache.popitem(last=False)
+    cache.move_to_end(key)
+    return cache[key]
 
 
 def ctx_preview(frame,u):
@@ -98,7 +125,8 @@ with actions[0]:
     if st.button('Reference 이해하기',disabled=reference is None,width='stretch',key='understand'):
         with st.spinner('승인도의 공간과 객체 정보를 읽고 있습니다.'):
             try:
-                st.session_state.understanding=understand(reference,ref_source);st.session_state.understanding_frame=reference.frame_id
+                with cloud_analysis_lock() if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1' else nullcontext():
+                    st.session_state.understanding=understand(reference,ref_source);st.session_state.understanding_frame=reference.frame_id
             except Exception as exc:
                 record_error('Reference 이해',exc);st.warning('공간 정보를 충분히 읽지 못했습니다. 도면의 기하 차이는 계속 비교할 수 있습니다.')
 confirmed=st.session_state.get('confirmed_roi') if both else None
@@ -125,7 +153,7 @@ if u is not None:
     if labels:st.caption('승인도에서 읽은 공간명: '+', '.join(labels))
     else:st.info('승인도의 공간명·객체 정보를 충분히 확인하지 못했습니다. 기하 차이 비교는 사용할 수 있습니다.')
     with st.expander('Reference 공간 영역 보기',expanded=False):
-        st.image(cv2.cvtColor(ctx_preview(reference,u),cv2.COLOR_BGR2RGB),caption='관측된 공간 영역입니다. 열린 공간과 미확정 영역을 포함합니다.',width='stretch')
+        st.image(display_asset(('ctx',reference.frame_id,id(u)),lambda:cv2.imencode('.png',ctx_preview(reference,u))[1].tobytes()),caption='관측된 공간 영역입니다. 열린 공간과 미확정 영역을 포함합니다.',width='stretch')
 payload=st.session_state.get('comparison')
 if payload is None:
     preview_left,preview_right=st.columns(2)
@@ -138,7 +166,7 @@ if payload is None:
         if both:
             scope=st.session_state.roi_scope;component_key='roi_picker_'+scope
             def roi_changed():accept_roi(st.session_state,st.session_state[component_key].selection,scope)
-            roi_picker(picker,target.image,scope,st.session_state.get('draft_roi'),roi_changed)
+            roi_picker(picker,target.image,scope,st.session_state.get('draft_roi'),roi_changed,encoded=display_asset(('original',target.frame_id),lambda:_encoded(target.image)))
             if st.session_state.get('confirmed_roi') is not None:st.success('비교 범위가 확인됐습니다. 차이점 찾기를 실행하세요.')
             else:st.caption('실시도에서 비교할 영역을 드래그하거나 기본 범위를 확인하세요. 승인도의 대응 영역을 함께 비교합니다.')
             if st.button('ROI 확인',disabled=st.session_state.get('draft_roi') is None,width='stretch',key='confirm_roi'):
@@ -161,7 +189,8 @@ else:
         def choose_from_viewer():
             clicked=st.session_state[view_key].clicked
             if clicked in choices:st.session_state.selected_change=clicked
-        event_viewer(viewer,reference.image,target.image,events,payload['viewer_rows'],selected,key=view_key,on_clicked_change=choose_from_viewer)
+        event_viewer(viewer,reference.image,target.image,events,payload['viewer_rows'],selected,key=view_key,on_clicked_change=choose_from_viewer,
+            encoded={role:display_asset(('original',frame.frame_id),lambda frame=frame:_encoded(frame.image)) for role,frame in (('reference',reference),('target',target))})
         st.markdown('**변경 목록**')
         def choose_from_table():
             selected_rows=st.session_state.result_table.selection.rows
@@ -179,5 +208,10 @@ with st.expander('상세 검토',expanded=False):
         st.write('실행·검증 정보');st.json(dict(user_workflow=payload.get('user_workflow'),execution=payload.get('baseline_replay'),metrics=payload.get('metrics'),errors=payload.get('errors')),expanded=False)
         if rows:st.write('선택 항목의 원본 근거와 대안');st.json(payload['interpretations'][st.session_state.selected_change-1],expanded=False)
         st.download_button('전체 상세 근거 JSON 내보내기',json.dumps(payload,ensure_ascii=False,indent=2).encode('utf8'),'change_evidence.json','application/json')
+    reports=dict(pdf_inputs=st.session_state.get('_input_profiles',{}),reference=getattr(u,'performance_profile',None),comparison=payload.get('performance_profile') if payload else None)
+    if any(reports.values()):
+        st.write('??? ?? ???CPU????')
+        st.json(reports,expanded=False)
+        st.download_button('?? ?? JSON ????',json.dumps(reports,ensure_ascii=False,indent=2).encode('utf8'),'performance.json','application/json')
     if st.session_state.get('ui_errors'):st.json(st.session_state.ui_errors,expanded=False)
     st.caption('이 UI는 사용자 검토 대기 상태입니다. 프로젝트 완료로 처리하지 않았습니다.')

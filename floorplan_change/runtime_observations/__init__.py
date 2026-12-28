@@ -1,5 +1,7 @@
 """Generate existing observations from the current PDF, not research result files."""
 from copy import deepcopy
+from floorplan_change.performance import measured,stage
+
 import hashlib,json
 from pathlib import Path
 import cv2,numpy as np,pymupdf
@@ -14,6 +16,22 @@ from .frozen_rules import RULES
 from .vendor import boundary,guides,circle_mask,stage1
 from .boundary_selection import select_layer
 from .vendor.closed_guards import closed_outline_guards
+
+
+def observation_revision():
+    """Cache identity covers source algorithms, rules and public symbol templates."""
+    root=Path(__file__).resolve().parents[2]
+    paths=list(Path(__file__).parent.rglob('*.py'))
+    paths += [root/name for name in ('backend/geometry/space_grounding_geometry.py',
+        'floorplan_change/constraint_fusion/spaces.py','floorplan_change/constraint_fusion/rules.py',
+        'floorplan_change/space_symbol_library.py','floorplan_change/circular_symbol_library.py')]
+    paths += list((root/'ontology/public').glob('*.json'))
+    return hashlib.sha256(b''.join(_revision_file(str(p),p.stat().st_mtime_ns,p.stat().st_size) for p in sorted(paths))).hexdigest()
+
+
+from functools import lru_cache
+@lru_cache(maxsize=128)
+def _revision_file(path,mtime,size):return hashlib.sha256(Path(path).read_bytes()).digest()
 
 def protocol():
     folder=Path(__file__).parent/'vendor'
@@ -38,13 +56,14 @@ def prepare(frame,data):
             errors=[dict(stage='RUNTIME_OBSERVATION_GENERATION',type=type(exc).__name__,error=str(exc))],
             provenance=dict(mode='CURRENT_UPLOADED_PDF_FAILED',source_sha256=frame.source_sha256,saved_observations_loaded=False,thresholds_changed=False))
 
+@measured('unified_map_and_boundaries')
 def _prepare(frame,data):
     if hashlib.sha256(data).hexdigest()!=frame.source_sha256:raise ValueError('Runtime PDF/frame mismatch')
     if frame.pdf_metadata is None:raise ValueError('Runtime observations require a PDF frame')
     with pymupdf.open(stream=data,filetype='pdf') as doc:
         page=doc[frame.page_index];drawings=page.get_drawings()
         matrix=frame.pdf_metadata.page_to_native.matrix
-        vector=geom.vector_observations(page,matrix)
+        vector=geom.vector_observations(page,matrix,drawings=drawings)
     frames=[dict(frame_id=frame.frame_id,frame_role=frame.role,coordinate_id=frame.native_coordinate.coordinate_id,
         label_frame_observation_id=frame.frame_id+':'+r['id'],bbox=r['bbox'],source_path_id=frame.frame_id+':'+r['path_id']) for r in vector['rectangles']]
     graph=dict(frame_id=frame.frame_id,role=frame.role,coordinate_id=frame.native_coordinate.coordinate_id,

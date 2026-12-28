@@ -136,11 +136,11 @@ def _encoded(image):
     return "data:image/png;base64," + base64.b64encode(encoded).decode("ascii")
 
 
-def event_viewer(viewer, reference, target, events, rows, selected, *, key, on_clicked_change):
+def event_viewer(viewer, reference, target, events, rows, selected, *, key, on_clicked_change, encoded=None):
     by_id = {event["event_id"]: event for event in events}
     items = [{"number": row["번호"], "status": row["검증 상태"], "description": row["설명"],
               "reference": by_id[row["Event ID"]]["reference_geometry"],
               "target": by_id[row["Event ID"]]["target_geometry"]} for row in rows]
-    return viewer(data={"reference": _encoded(reference), "target": _encoded(target),
+    return viewer(data={"reference": encoded["reference"] if encoded else _encoded(reference), "target": encoded["target"] if encoded else _encoded(target),
                         "items": items, "selected": selected},
                   key=key, on_clicked_change=on_clicked_change)
