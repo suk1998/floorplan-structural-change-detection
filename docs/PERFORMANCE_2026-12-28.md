@@ -70,6 +70,8 @@ Reference 이해와 비교는 Cloud에서 같은 실행 lock을 사용한다. �
 
 ## 결과 보존과 한계
 
+로컬 회귀 테스트 133개 및 Ubuntu 24.04 / Python 3.12의 동일 테스트, 프런트엔드 선택·ROI 검사, 실제 CPU OCR, 공유 reader의 두 번 연속 예측 동일성, PNG·6열 CSV·성능 진단 내보내기와 Streamlit HTTP health 검증이 통과했다. [최종 코드 Linux 검증](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52225566030). 기존 보존 대상 연구 산출물 66개의 SHA-256도 일치했다. 이 검증은 Community Cloud에서 직접 수집한 실측을 대체하지 않는다.
+
 CSV는 기존 6개 열이며 변경 번호·PNG·한글 설명 형식을 유지한다. 검증 중 사용한 도면, ROI 좌표, 추출 관측, 캐시, 변경 이미지와 상세 성능 JSON은 비공개 로컬 폴더에만 저장한다. 공개 저장소에는 코드, 테스트와 집계 수치만 반영한다.
 
 첫 기준 시도는 로컬 OCR 모델 읽기 권한 오류로 OCR이 제한됐으므로 유효한 비교 기준에서 제외했다. 실패 결과는 보존하고 원본 모델을 변경하지 않는 허용된 실행 환경에서 다시 측정했다. 테스트 fixture의 역할 누락도 수정한 뒤 전체 회귀 검사를 수행했다.

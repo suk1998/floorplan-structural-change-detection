@@ -70,6 +70,8 @@ Use the existing **상세 검토 → 단계별 처리 시간·CPU·메모리 →
 
 ## Preservation and limits
 
+All 133 local regression tests passed, together with the same tests on Ubuntu 24.04 / Python 3.12, frontend selection/ROI checks, real CPU OCR, identical consecutive predictions from the shared reader, PNG/six-column CSV/performance export and Streamlit HTTP health. [Final-code Linux validation](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52225566030). SHA-256 checks also preserved all 66 sealed prior research artifacts. This does not replace direct measurements from Community Cloud.
+
 The original six-column CSV, numbering, PNG and Korean explanation formats remain. Input drawings, ROI coordinates, observations, caches, change images and detailed profiles stay in private local validation storage; only code, tests and aggregate results are published.
 
 The first baseline attempt lacked permission to read local OCR models and is excluded from valid comparisons. Its evidence was retained and the run repeated with authorized model access without modifying source models. A missing role in a test fixture was also corrected before the complete regression run.
