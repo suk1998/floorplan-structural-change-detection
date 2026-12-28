@@ -15,6 +15,23 @@ from comparison_validation.stage07_evidence_fusion.integrated_runner import text
 from .assets import ROOT
 
 
+def observation_cache_key(reference,target,geometry,model_root):
+    from floorplan_change.cpu_runtime import thread_limit
+    from floorplan_change.performance import optimized
+    runtime=Path(os.environ.get('FSCD_RUNTIME_DIR',str(ROOT/'comparison_validation/final_integration_v1')))
+    stamps=[]
+    for name in MODELS['ppocrv6']:
+        path=runtime/'runtime_models'/name/'inference.pdiparams'
+        if not path.exists():path=model_root/name/'inference.pdiparams'
+        info=path.stat();stamps.append((name,info.st_size,info.st_mtime_ns))
+    paths=[Path(__file__),ROOT/'comparison_validation/stage07_evidence_fusion/run_live_ocr.py',
+        ROOT/'floorplan_change/text_observation.py',ROOT/'floorplan_change/cpu_runtime.py',ROOT/'floorplan_change/ocr_resource.py']
+    key=[reference.frame_id,target.frame_id,hashlib.sha256(geometry['subject_roi_mask'].tobytes()).hexdigest(),
+        geometry['alignment_result'].target_to_reference.matrix.tolist(),MODELS['ppocrv6'],stamps,
+        thread_limit() if optimized() else None,[hashlib.sha256(p.read_bytes()).hexdigest() for p in paths]]
+    return hashlib.sha256(repr(key).encode()).hexdigest()
+
+
 @measured('ocr_inference')
 def local_observations(reference, target, geometry, cache):
     """Same existing PP-OCR views/adapter; isolate model runtime writes locally.
@@ -69,10 +86,7 @@ def observe_changes(reference, target, geometry):
     model_root = Path.home()/'.paddlex/official_models'
     if any(not (model_root/m).is_dir() for m in MODELS['ppocrv6']):
         return [], [], {'status':'LOCAL_MODEL_UNAVAILABLE', 'geometric_detection_preserved':True}
-    key_data = [reference.frame_id, target.frame_id, hashlib.sha256(geometry['subject_roi_mask'].tobytes()).hexdigest(),
-        MODELS['ppocrv6'], hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-        hashlib.sha256((ROOT/'comparison_validation/stage07_evidence_fusion/run_live_ocr.py').read_bytes()).hexdigest()]
-    key = hashlib.sha256(repr(key_data).encode()).hexdigest()
+    key=observation_cache_key(reference,target,geometry,model_root)
     cache = Path(os.environ.get('FSCD_RUNTIME_DIR',str(ROOT/'comparison_validation/final_integration_v1')))/'ocr_cache'/key
     destination = cache/'ppocrv6_live_observations.json'
     if destination.exists():

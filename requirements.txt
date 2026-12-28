@@ -8,6 +8,7 @@ shapely==2.1.2
 networkx==3.6.1
 pillow>=11,<13
 psutil>=6,<8
+threadpoolctl==3.6.0
 paddlepaddle==3.3.1
 paddleocr==3.7.0
 paddlex==3.7.2

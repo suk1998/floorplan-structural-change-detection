@@ -86,6 +86,15 @@ class PerformanceTests(unittest.TestCase):
         with patch.dict(os.environ,FSCD_CPU_THREADS='8'),patch('pathlib.Path.read_text',return_value='max 100000'):
             self.assertEqual(thread_limit(),2)
 
+    def test_already_imported_blas_pool_is_actually_limited(self):
+        from threadpoolctl import threadpool_limits,threadpool_info
+        from floorplan_change.cpu_runtime import configure_opencv
+        with threadpool_limits(limits=5,user_api='blas'),patch.dict(os.environ,FSCD_OPTIMIZATIONS='1',FSCD_CPU_THREADS='2'):
+            configure_opencv()
+            pools=[row for row in threadpool_info() if row['user_api']=='blas']
+            self.assertTrue(pools)
+            self.assertTrue(all(row['num_threads']<=2 for row in pools),pools)
+
     def test_model_reuse_serializes_predictor_access(self):
         cached_reader.cache_clear()
         with tempfile.TemporaryDirectory() as directory:
@@ -109,3 +118,25 @@ class PerformanceTests(unittest.TestCase):
             with resources():
                 for _ in range(2):native_index(f,'source',a,np.zeros((4,2)))
             self.assertEqual(create.call_count,2)
+
+    def test_ocr_cache_identity_covers_transform_roi_models_and_threads(self):
+        from floorplan_change.integrated.text import observation_cache_key,MODELS
+        with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,FSCD_OPTIMIZATIONS='1',FSCD_RUNTIME_DIR=directory):
+            root=Path(directory)
+            for model in MODELS['ppocrv6']:
+                p=root/model;p.mkdir();(p/'inference.pdiparams').write_bytes(b'original-weights')
+            frames=[NS(frame_id=role) for role in ('reference','target')]
+            g=dict(subject_roi_mask=np.zeros((10,10),np.uint8),alignment_result=NS(target_to_reference=NS(matrix=np.eye(3))))
+            with patch('floorplan_change.cpu_runtime.thread_limit',return_value=2):
+                first=observation_cache_key(*frames,g,root)
+                self.assertEqual(first,observation_cache_key(*frames,g,root))
+                g['alignment_result'].target_to_reference.matrix[0,2]=1
+                self.assertNotEqual(first,observation_cache_key(*frames,g,root))
+                g['alignment_result'].target_to_reference.matrix[0,2]=0;g['subject_roi_mask'][0,0]=1
+                self.assertNotEqual(first,observation_cache_key(*frames,g,root))
+                g['subject_roi_mask'][0,0]=0
+                (root/MODELS['ppocrv6'][0]/'inference.pdiparams').write_bytes(b'changed-weights')
+                changed_model=observation_cache_key(*frames,g,root)
+                self.assertNotEqual(first,changed_model)
+            with patch('floorplan_change.cpu_runtime.thread_limit',return_value=1):
+                self.assertNotEqual(changed_model,observation_cache_key(*frames,g,root))

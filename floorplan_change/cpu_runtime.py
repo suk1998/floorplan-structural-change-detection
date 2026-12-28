@@ -1,6 +1,10 @@
 """Configure bounded CPU pools before numerical libraries are imported."""
 import os
 from pathlib import Path
+from threading import RLock
+
+_pool_lock=RLock()
+_blas_limiter=None
 
 
 def thread_limit():
@@ -23,3 +27,17 @@ def configure_opencv():
     if os.environ.get('FSCD_OPTIMIZATIONS','1')!='0':
         import cv2
         cv2.setNumThreads(thread_limit())
+        configure_blas()
+
+
+def configure_blas():
+    """Also cover libraries loaded by Streamlit before the app entrypoint."""
+    global _blas_limiter
+    if os.environ.get('FSCD_OPTIMIZATIONS','1')!='0':
+        from threadpoolctl import threadpool_limits
+        with _pool_lock:_blas_limiter=threadpool_limits(limits=thread_limit(),user_api='blas')
+
+
+def pool_diagnostics():
+    from threadpoolctl import threadpool_info
+    return [{k:row.get(k) for k in ('prefix','user_api','internal_api','num_threads')} for row in threadpool_info()]

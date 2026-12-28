@@ -3,7 +3,7 @@ from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 from threading import RLock
-from .cpu_runtime import thread_limit
+from .cpu_runtime import thread_limit,configure_blas
 from .performance import optimized,stage
 
 _lock=RLock()
@@ -13,10 +13,12 @@ def create_reader(det,rec,folder,threads):
     from paddleocr import PaddleOCR
     options={'cpu_threads':threads} if threads is not None else {}
     with stage('ocr_model_load',cpu_threads=threads):
-        return PaddleOCR(text_detection_model_name=det,text_detection_model_dir=str(Path(folder)/det),
+        reader=PaddleOCR(text_detection_model_name=det,text_detection_model_dir=str(Path(folder)/det),
             text_recognition_model_name=rec,text_recognition_model_dir=str(Path(folder)/rec),
             use_doc_orientation_classify=False,use_doc_unwarping=False,use_textline_orientation=False,
             enable_mkldnn=False,device='cpu',**options)
+        configure_blas()
+        return reader
 
 
 @lru_cache(maxsize=1)

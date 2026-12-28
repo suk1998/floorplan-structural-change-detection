@@ -15,3 +15,5 @@ Upload limit is 100 MB per file; rendering retains the existing 40-million-pixel
 Reproduce validation with `.github/workflows/linux-cpu.yml`. CI uses synthetic PDFs only and does not upload plans, ground truth or observation caches as artifacts. Cloud account registration, a hosted app URL and visual browser review are outside this validation.
 
 Official guidance: [dependencies](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies), [deployment](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
+
+CPU workers default to a ceiling of two, reduced for smaller Linux quotas. Already loaded BLAS pools are also limited. After deployment, export performance diagnostics to inspect actual pools, CPU throttling and RSS. [Measurements and limits](PERFORMANCE_2026-12-28.en.md).

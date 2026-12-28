@@ -1,7 +1,7 @@
 """FSCD user review UI. Run: python -m streamlit run fscd_app.py"""
 import hashlib,json,os
 from threading import Lock
-from contextlib import nullcontext
+from contextlib import contextmanager
 from collections import OrderedDict
 from floorplan_change.cpu_runtime import configure_environment,configure_opencv
 from floorplan_change.performance import Profile,stage
@@ -31,6 +31,16 @@ def cloud_analysis_lock():return Lock()
 def prepare_cloud_models():
     from floorplan_change.cloud_deployment import ensure_cloud_models
     return ensure_cloud_models()
+
+
+@contextmanager
+def analysis_slot():
+    lock=cloud_analysis_lock() if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1' else None
+    with stage('analysis_queue_wait'):
+        if lock is not None:lock.acquire()
+    try:yield
+    finally:
+        if lock is not None:lock.release()
 
 
 def frame_bytes(data,name,role,page):
@@ -126,19 +136,21 @@ with actions[0]:
     if st.button('Reference 이해하기',disabled=reference is None,width='stretch',key='understand'):
         with st.spinner('승인도의 공간과 객체 정보를 읽고 있습니다.'):
             try:
-                with cloud_analysis_lock() if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1' else nullcontext():
+                with Profile('reference_action') as action_profile:
                     key=(reference.frame_id,observation_revision())
                     prior=st.session_state.get('understanding')
-                    if prior is not None and st.session_state.get('_understanding_key')==key and not prior.runtime_packet['errors']:
-                        with Profile('reference_understanding_cache') as profile:
-                            with stage('reference_understanding_cache',hit=True):pass
-                        st.session_state._reference_cache_profile=profile.report()
+                    cached=prior is not None and st.session_state.get('_understanding_key')==key and not prior.runtime_packet['errors']
+                    if cached:
+                        with stage('reference_understanding_cache',hit=True):pass
                     else:
-                        st.session_state.understanding=understand(reference,ref_source)
+                        with analysis_slot():st.session_state.understanding=understand(reference,ref_source)
                         st.session_state._understanding_key=key
                         st.session_state.pop('_reference_cache_profile',None)
                     st.session_state.understanding_frame=reference.frame_id
+                if cached:st.session_state._reference_cache_profile=action_profile.report()
+                else:st.session_state.understanding.performance_profile=action_profile.report()
             except Exception as exc:
+                if 'action_profile' in globals() and hasattr(action_profile,'wall'):exc.performance_profile=action_profile.report()
                 record_error('Reference 이해',exc);st.warning('공간 정보를 충분히 읽지 못했습니다. 도면의 기하 차이는 계속 비교할 수 있습니다.')
 confirmed=st.session_state.get('confirmed_roi') if both else None
 with actions[1]:
@@ -146,17 +158,20 @@ with actions[1]:
         reset_analysis(st.session_state)
         with st.spinner('두 도면을 분석하고 변경 내용을 정리하고 있습니다.'):
             try:
-                if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1':
-                    with cloud_analysis_lock():
-                        try:prepare_cloud_models()
+                with Profile('analysis_action') as action_profile,analysis_slot():
+                    if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1':
+                        try:
+                            with stage('model_provision'):prepare_cloud_models()
                         except Exception as exc:
                             record_error('OCR 모델 준비',exc);st.warning('OCR 모델을 준비하지 못했습니다. 기하 비교는 계속하며 문자 해석은 제한될 수 있습니다.')
-                        result,geometry=analyze(reference,target,[ref_source,target_source],confirmed,st.session_state.get('understanding'))
-                else:result,geometry=analyze(reference,target,[ref_source,target_source],confirmed,st.session_state.get('understanding'))
+                    result,geometry=analyze(reference,target,[ref_source,target_source],confirmed,st.session_state.get('understanding'))
+                result['performance_profile']=action_profile.report()
                 st.session_state.comparison=result;st.session_state.geometry=geometry;st.session_state.analysis_fingerprint=fingerprint(reference,target,confirmed)
             except AlignmentError as exc:
+                if 'action_profile' in globals() and hasattr(action_profile,'wall'):exc.performance_profile=action_profile.report()
                 record_error('도면 정합',exc);st.error('두 도면의 대응 위치를 확인하지 못했습니다. 페이지와 비교 영역을 확인해주세요. 변경 없음으로 처리하지 않았습니다.')
             except Exception as exc:
+                if 'action_profile' in globals() and hasattr(action_profile,'wall'):exc.performance_profile=action_profile.report()
                 record_error('변경 분석',exc);st.error('분석을 마치지 못했습니다. 입력 PDF와 비교 영역을 확인한 뒤 다시 실행해주세요.')
 u=st.session_state.get('understanding')
 if u is not None:

@@ -64,6 +64,7 @@ def main():
     failure={k:payload[k] for k in ('constraint_failure','cooperative_failure','explanation_failure') if payload.get(k)}
     errors=payload.get('errors',[])
     report=dict(profiles=reports,hashes=hashes,errors=errors,failures=failure,geometry_regions=len(payload['changes']),
+        warm_semantic_and_masks_exact=bool(args.warm),
         events=len(payload['events']),runtime_observations=payload.get('runtime_observation_generation'),
         reference=u.summary(),project_completed=False)
     (out/'performance.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')

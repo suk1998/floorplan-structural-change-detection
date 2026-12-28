@@ -84,3 +84,5 @@ GitHub Actions validates dependencies, pip check, regression tests, real CPU OCR
 https://floorplan-structural-change-detection.streamlit.app/
 
 To test the application, a pair of architectural floor plan PDFs—an approved design drawing (Reference) and a construction drawing (Target)—is required.
+
+See the [2026-12-28 performance report](docs/PERFORMANCE_2026-12-28.en.md) for CPU measurements, output equivalence and tradeoffs.

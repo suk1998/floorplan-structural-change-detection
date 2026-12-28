@@ -61,6 +61,7 @@ class Profile:
         self.rss_end=self.rss();self.cg_end=cgroup_cpu()
 
     def report(self):
+        from .cpu_runtime import pool_diagnostics
         for row in self.rows:
             children=[r for r in self.rows if r['parent_id']==row['id']]
             for field in ('wall_seconds','cpu_seconds'):
@@ -73,6 +74,7 @@ class Profile:
             stage_calls=dict(Counter(r['stage'] for r in self.rows)),cgroup_cpu_start=self.cg,cgroup_cpu_end=self.cg_end,
             cpu_threads=os.environ.get('FSCD_CPU_THREADS'),
             container_limits=container_limits(),
+            numerical_pools=pool_diagnostics(),
             measurement_scope='Process CPU/RSS; inclusive nested stages; other sessions and sampling overhead included. Peaks are sampled, not allocation totals.')
 
 

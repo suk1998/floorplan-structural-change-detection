@@ -24,8 +24,11 @@ def observation_revision():
     paths=list(Path(__file__).parent.rglob('*.py'))
     paths += [root/name for name in ('backend/geometry/space_grounding_geometry.py',
         'floorplan_change/constraint_fusion/spaces.py','floorplan_change/constraint_fusion/rules.py',
-        'floorplan_change/space_symbol_library.py','floorplan_change/circular_symbol_library.py')]
-    paths += list((root/'ontology/public').glob('*.json'))
+        'floorplan_change/space_symbol_library.py','floorplan_change/circular_symbol_library.py',
+        'floorplan_change/space_symbol_ontology.py','floorplan_change/circular_symbol_ontology.py',
+        'floorplan_change/circular_symbol_map.py','floorplan_change/unified_symbol_map.py',
+        'ontology/schemas/fpue_understanding_v0_5.ttl')]
+    paths += [p for p in (root/'ontology/public').rglob('*') if p.suffix in ('.json','.png','.ttf','.otf')]
     return hashlib.sha256(b''.join(_revision_file(str(p),p.stat().st_mtime_ns,p.stat().st_size) for p in sorted(paths))).hexdigest()
 
 
