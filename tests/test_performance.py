@@ -11,6 +11,15 @@ from floorplan_change.ocr_resource import cached_reader,reader_session
 
 
 class PerformanceTests(unittest.TestCase):
+    def test_reference_packet_reuse_rejects_old_algorithm_and_other_frame(self):
+        from floorplan_change.ui.final_workflow import compatible_packet
+        frame=NS(frame_id='same-pdf-page-role-scale')
+        packet=dict(frame_id=frame.frame_id,_observation_revision='rules-and-library-v2')
+        self.assertTrue(compatible_packet(packet,frame,'rules-and-library-v2'))
+        self.assertFalse(compatible_packet(packet,frame,'rules-and-library-v3'))
+        self.assertFalse(compatible_packet(packet,NS(frame_id='other-pdf'),'rules-and-library-v2'))
+        self.assertFalse(compatible_packet(dict(frame_id=frame.frame_id),frame,'rules-and-library-v2'))
+
     def test_local_visual_queries_equal_original_full_page_reductions(self):
         from floorplan_change.cooperative.common import VisualEvidence,RULES
         rng=np.random.default_rng(409);v=object.__new__(VisualEvidence)

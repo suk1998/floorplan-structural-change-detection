@@ -49,7 +49,11 @@ def divider_segments(drawings):
 
 def prepare(frame,data):
     if hashlib.sha256(data).hexdigest()!=frame.source_sha256:raise ValueError('Runtime PDF/frame mismatch')
-    try:return _prepare(frame,data)
+    try:
+        revision=observation_revision()
+        value=_prepare(frame,data)
+        value['_observation_revision']=revision
+        return value
     except Exception as exc:
         # Observation failure cannot gate the independent geometric detector.
         return dict(frame_id=frame.frame_id,unified=dict(version='unified_symbol_map/1',frame=frame.metadata(),

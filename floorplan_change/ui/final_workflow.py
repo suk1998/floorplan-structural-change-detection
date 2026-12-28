@@ -90,6 +90,10 @@ def live_baseline(reference,target,sources,config):
         raster_executed_on_current_frames=True,raw_OCR_execution=value.get('text_observation_evidence',{}).get('status'))
 
 
+def compatible_packet(packet,frame,revision):
+    return bool(packet and packet['frame_id']==frame.frame_id and packet.get('_observation_revision')==revision)
+
+
 def _analyze(reference,target,sources,bounds,understanding=None):
     if not valid_bounds(bounds):raise ValueError('비교할 영역을 먼저 지정하고 확인해주세요.')
     if len(sources)!=2 or any(hashlib.sha256(source[1]).hexdigest()!=frame.source_sha256 for source,frame in zip(sources,(reference,target))):
@@ -101,9 +105,9 @@ def _analyze(reference,target,sources,bounds,understanding=None):
         for role,(_,data) in zip(('reference','target'),sources):
             path=Path(folder)/(role+'.pdf');path.write_bytes(data);paths.append(path)
         prior=getattr(understanding,'runtime_packet',None)
-        rp=prior if prior and prior['frame_id']==reference.frame_id else prepare(reference,sources[0][1])
         from floorplan_change.runtime_observations import observation_revision
         revision=observation_revision()
+        rp=prior if compatible_packet(prior,reference,revision) else prepare(reference,sources[0][1])
         cached=rp.get('_target_packet_cache') if optimized() else None
         if cached and cached['key']==(target.frame_id,revision):
             with stage('unified_map_cache',hit=True,role=target.role):tp=cached['packet']
