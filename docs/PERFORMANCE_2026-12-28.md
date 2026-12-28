@@ -10,6 +10,8 @@ Linux에서는 `cpu.stat`의 usage/throttled 시간과 throttled 횟수, `cpu.ma
 
 기준 코드는 배포 커밋 `3984fcd`에 계측과 검증용 출력 위치만 연결한 별도 코드 폴더에 보존했다. 84B 승인도·실시도의 같은 페이지와 같은 확인 ROI, 렌더 배율 2.0, 기존 PP-OCRv6 모델, 전체 ROI 및 겹침 타일을 사용했다. Cold 실행은 모델 인스턴스와 관측/OCR 캐시가 없는 새 프로세스·출력 폴더를 뜻한다. OS 파일 캐시는 통제하지 않았다. 모델 원본과 기존 연구 산출물은 수정하지 않았다.
 
+전체 최적화 벤치마크 실행 코드는 `099acf7`이다. 이후의 운영 보완(반복 버튼, 캐시 정체성·버전 검사, 이미 로드된 BLAS pool 제어)은 아래 회귀 검사와 실제 OCR 168개 관측 비교로 추가 검증했다. 최종 커밋 전체의 cold 벤치마크를 다시 수행한 수치로 해석하지 않는다.
+
 ## 실제 PDF 측정 결과
 
 단일 로컬 측정이며 반복 평균이나 Cloud 처리 시간 보장이 아니다. 기준 OCR 단계의 평균 CPU 점유는 약 7.83코어, 최적화 후 약 2.00코어였다. 의도적으로 동시 작업 스레드를 제한했기 때문에 로컬 cold wall time은 증가했다.
@@ -68,9 +70,11 @@ Reference 이해와 비교는 Cloud에서 같은 실행 lock을 사용한다. �
 
 `FSCD_CPU_THREADS`는 기본 2, 최대 2이다. `FSCD_OPTIMIZATIONS=0`은 성능 회귀 진단용으로 재사용과 CPU pool 제어를 끄며 탐지 설정을 바꾸지 않는다. 운영 환경에서 권장되는 기본값은 최적화 사용이다. `FSCD_RUNTIME_DIR`는 검증 시 OCR 캐시·runtime 모델 사본을 기존 연구와 분리하는 경로이다.
 
+환경변수는 프로세스 시작 전에 설정한다. 전후 조건의 진단은 별도 새 프로세스에서 수행해야 하며, 동작 중인 서버에서 값을 바꿔 기존 native pool 설정까지 복원된다고 가정하지 않는다.
+
 ## 결과 보존과 한계
 
-로컬 회귀 테스트 133개 및 Ubuntu 24.04 / Python 3.12의 동일 테스트, 프런트엔드 선택·ROI 검사, 실제 CPU OCR, 공유 reader의 두 번 연속 예측 동일성, PNG·6열 CSV·성능 진단 내보내기와 Streamlit HTTP health 검증이 통과했다. [최종 코드 Linux 검증](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52225566030). 기존 보존 대상 연구 산출물 66개의 SHA-256도 일치했다. 이 검증은 Community Cloud에서 직접 수집한 실측을 대체하지 않는다.
+로컬 회귀 테스트 134개 및 Ubuntu 24.04 / Python 3.12의 동일 테스트, 프런트엔드 선택·ROI 검사, 실제 CPU OCR, 공유 reader의 두 번 연속 예측 동일성, PNG·6열 CSV·성능 진단 내보내기와 Streamlit HTTP health 검증이 통과했다. [최종 코드 Linux 검증](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52226722315). 기존 보존 대상 연구 산출물 66개의 SHA-256도 일치했다. 이 검증은 Community Cloud에서 직접 수집한 실측을 대체하지 않는다.
 
 CSV는 기존 6개 열이며 변경 번호·PNG·한글 설명 형식을 유지한다. 검증 중 사용한 도면, ROI 좌표, 추출 관측, 캐시, 변경 이미지와 상세 성능 JSON은 비공개 로컬 폴더에만 저장한다. 공개 저장소에는 코드, 테스트와 집계 수치만 반영한다.
 

@@ -10,6 +10,8 @@ Linux reports container `cpu.stat` usage/throttled time and counts, `cpu.max`, `
 
 The baseline is a separate copy of deployment commit `3984fcd` with instrumentation and an isolated evidence directory. Both runs use the same 84B PDF pages, confirmed ROI, render scale 2.0, existing PP-OCRv6 models and full-ROI/overlapping-tile views. Cold means a new process/output directory without a model instance or observation/OCR cache. OS file caches were not controlled. Original models and prior research artifacts remain unchanged.
 
+The full optimized benchmark ran code `099acf7`. Subsequent operational safeguards (repeated actions, cache identity/revision checks and already loaded BLAS controls) received the regression checks and actual 168-record OCR comparison described below. These figures are not a fresh full cold benchmark of the final commit.
+
 ## Actual-PDF measurements
 
 These are single local measurements, not averages or guaranteed Cloud latency. OCR averaged approximately 7.83 CPU cores before and 2.00 after. Intentionally limiting concurrency increased local cold wall time.
@@ -68,9 +70,11 @@ Use the existing **상세 검토 → 단계별 처리 시간·CPU·메모리 →
 
 `FSCD_CPU_THREADS` defaults to two and is capped at two. `FSCD_OPTIMIZATIONS=0` disables reuse and pool control for regression diagnostics without changing detection settings. Optimization is enabled by default. `FSCD_RUNTIME_DIR` isolates validation OCR caches/runtime model copies from prior research.
 
+Set environment variables before process startup. Run before/after diagnostics in separate new processes; changing values in a running server does not automatically restore its existing native pools.
+
 ## Preservation and limits
 
-All 133 local regression tests passed, together with the same tests on Ubuntu 24.04 / Python 3.12, frontend selection/ROI checks, real CPU OCR, identical consecutive predictions from the shared reader, PNG/six-column CSV/performance export and Streamlit HTTP health. [Final-code Linux validation](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52225566030). SHA-256 checks also preserved all 66 sealed prior research artifacts. This does not replace direct measurements from Community Cloud.
+All 134 local regression tests passed, together with the same tests on Ubuntu 24.04 / Python 3.12, frontend selection/ROI checks, real CPU OCR, identical consecutive predictions from the shared reader, PNG/six-column CSV/performance export and Streamlit HTTP health. [Final-code Linux validation](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52226722315). SHA-256 checks also preserved all 66 sealed prior research artifacts. This does not replace direct measurements from Community Cloud.
 
 The original six-column CSV, numbering, PNG and Korean explanation formats remain. Input drawings, ROI coordinates, observations, caches, change images and detailed profiles stay in private local validation storage; only code, tests and aggregate results are published.
 
