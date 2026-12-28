@@ -24,6 +24,8 @@ Assert that numpy and threadpoolctl are absent in a new environment before insta
 
 Regression checks cover the sole root manifest, rejection of shadowing entrypoint manifests, missing/wrong-version diagnostics, a truly empty interpreter, and real Streamlit AppTest startup from an unrelated CWD. Existing CPU/detection, selection/ROI, PNG and CSV tests remain. No research artifacts or input PDFs are published as installation fixtures.
 
+Completed: an empty Windows Python 3.12 venv received 96 packages through the existing uv installation, passed dependency compatibility checks and all 140 tests. A separate empty Ubuntu 24.04 / Python 3.12 venv passed root-manifest pip installation, pip check, checks from root/deploy, 140 tests, real CPU OCR/shared-reader, frontend, PNG/CSV/performance export and HTTP health. [Linux validation run](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52254136129). All of `floorplan_change`, `backend`, `fscd_app.py` and observation/research modules remain unchanged from baseline `4b09ce3`; SHA-256 checks also preserved all 66 sealed prior research files.
+
 ## Cloud confirmation
 
 Keep Repository `suk1998/floorplan-structural-change-detection`, Branch `main`, Main file path `deploy/streamlit_app.py`, Python `3.12`. After dependency rebuilding completes, inspect startup logs. Use Manage app → Reboot if the old environment persists. [Official deployment guidance](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) notes that dependency changes take installation time; refreshing a browser alone cannot verify installation. Final confirmation from Cloud administrator logs remains separate.

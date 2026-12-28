@@ -24,6 +24,8 @@ CPU 최적화, 탐지 임계값, OCR 해상도, 관측·CTX·정합·Cooperative
 
 회귀 검사에는 root 단일 manifest 선택, entrypoint manifest shadow 거부, missing/wrong-version 진단, 빈 interpreter의 재현, 저장소와 무관한 작업 디렉터리에서의 실제 Streamlit AppTest 시작을 포함한다. 기존 CPU/탐지·선택·ROI·PNG·CSV 검증도 유지한다. 과거 연구 산출물이나 입력 PDF를 설치·검증 자료로 GitHub에 추가하지 않는다.
 
+검증 완료: numpy·threadpoolctl이 없는 Windows Python 3.12 venv에 기존 uv로 96개 패키지를 설치했으며 호환성 검사와 테스트 140개가 통과했다. Ubuntu 24.04 / Python 3.12의 별도 빈 venv에서도 루트 manifest의 pip 설치, pip check, root/deploy 양쪽 경로 검사, 테스트 140개, 실제 CPU OCR·공유 모델·프런트엔드·PNG·CSV·성능 진단과 HTTP health가 통과했다. [Linux 검증 실행](https://github.com/suk1998/floorplan-structural-change-detection/actions/runs/52254136129). 전체 `floorplan_change`, `backend`, `fscd_app.py`, 관측·연구 모듈은 기준 `4b09ce3`과 변경이 없다. 기존 보존 대상 연구 파일 66개도 SHA-256이 일치했다.
+
 ## Cloud에서 확인
 
 Repository `suk1998/floorplan-structural-change-detection`, Branch `main`, Main file path `deploy/streamlit_app.py`, Python `3.12`를 유지한다. 새 의존성 빌드가 완료된 뒤 시작 로그를 확인한다. 기존 환경이 남으면 Manage app → Reboot를 실행한다. [공식 배포 안내](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)에 따르면 의존성 변경 반영에는 설치 시간이 필요하며, 브라우저 새로고침만으로 설치 상태를 검증할 수는 없다. Cloud 관리자 로그의 최종 확인은 별도이다.
