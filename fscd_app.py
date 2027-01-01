@@ -21,6 +21,11 @@ from floorplan_change.runtime_observations import observation_revision
 st.set_page_config(page_title='FSCD · 도면 변경 비교',layout='wide')
 st.title('FSCD 도면 변경 비교')
 st.caption('승인도와 실시도를 올리고, 비교할 영역을 확인한 뒤 변경 내용을 검토하세요.')
+if os.environ.get('FSCD_CLOUD_DEPLOYMENT')=='1':
+    st.warning('공개 실험 앱입니다. 업로드한 PDF는 Streamlit 서버에서 처리됩니다. '
+               '기밀·개인정보가 포함된 도면은 업로드하지 마세요. 파일당 최대 100 MB입니다.')
+    st.caption('PP-OCRv6 영어·중국어 중심 모델을 사용하며 한글 인식은 보장하지 않습니다. '
+               '동시에 한 건씩 비교하며 대형 도면의 메모리·처리 시간은 보장하지 않습니다.')
 viewer=st.components.v2.component('fscd_final_viewer',html=HTML,css=CSS,js=JS)
 picker=st.components.v2.component('fscd_final_roi',html=ROI_HTML,css=ROI_CSS,js=ROI_JS)
 
@@ -236,8 +241,8 @@ with st.expander('상세 검토',expanded=False):
         st.download_button('전체 상세 근거 JSON 내보내기',json.dumps(payload,ensure_ascii=False,indent=2).encode('utf8'),'change_evidence.json','application/json')
     reports=dict(pdf_inputs=st.session_state.get('_input_profiles',{}),reference=getattr(u,'performance_profile',None),reference_cache=st.session_state.get('_reference_cache_profile'),comparison=payload.get('performance_profile') if payload else None)
     if any(reports.values()):
-        st.write('??? ?? ???CPU????')
+        st.write('실행 단계별 CPU·메모리 계측')
         st.json(reports,expanded=False)
-        st.download_button('?? ?? JSON ????',json.dumps(reports,ensure_ascii=False,indent=2).encode('utf8'),'performance.json','application/json')
+        st.download_button('성능 진단 JSON 내보내기',json.dumps(reports,ensure_ascii=False,indent=2).encode('utf8'),'performance.json','application/json')
     if st.session_state.get('ui_errors'):st.json(st.session_state.ui_errors,expanded=False)
     st.caption('이 UI는 사용자 검토 대기 상태입니다. 프로젝트 완료로 처리하지 않았습니다.')

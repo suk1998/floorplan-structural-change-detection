@@ -13,7 +13,7 @@ from floorplan_change.ui.final_workflow import understand
 ROOT=Path(__file__).resolve().parents[1]
 
 def symbol_pdf():
-    space=json.loads((ROOT/'ontology/public/space_symbol_library.json').read_text())
+    space=json.loads((ROOT/'ontology/public/space_symbol_library.json').read_text(encoding='utf-8'))
     sample=next(s for s in space['samples'] if s['kind']=='SPACE_TYPE' and not s['numbered'])
     image=255-np.asarray(sample['ink_u8'],np.uint8)
     with pymupdf.open() as doc:
@@ -88,9 +88,9 @@ class RuntimeObservationTests(unittest.TestCase):
     def test_vendored_function_ast_matches_recorded_existing_implementation(self):
         import ast
         package=ROOT/'floorplan_change/runtime_observations'
-        manifest=json.loads((package/'algorithm_manifest.json').read_text())
+        manifest=json.loads((package/'algorithm_manifest.json').read_text(encoding='utf-8'))
         for name,functions in manifest.items():
-            nodes={n.name:n for n in ast.parse((package/'vendor'/name).read_text()).body if isinstance(n,ast.FunctionDef)}
+            nodes={n.name:n for n in ast.parse((package/'vendor'/name).read_text(encoding='utf-8')).body if isinstance(n,ast.FunctionDef)}
             for function,expected in functions.items():
                 self.assertEqual(hashlib.sha256(ast.dump(nodes[function],include_attributes=False).encode()).hexdigest(),expected)
 
@@ -107,3 +107,16 @@ class RuntimeObservationTests(unittest.TestCase):
         self.assertTrue(all(r['errors'] for r in result['runtime_observation_generation']))
         self.assertTrue(result['errors'])
         self.assertTrue(all(r['geometric_detection_preserved'] for r in result['errors']))
+
+    def test_unavailable_ocr_runtime_preserves_live_geometric_changes(self):
+        from scripts.cloud_smoke import pdf
+        from floorplan_change.ui.final_workflow import analyze
+        sources=[('reference.pdf',pdf(False)),('target.pdf',pdf(True))]
+        frames=[load_frame_bytes(data,name,role) for (name,data),role in zip(sources,('REFERENCE','TARGET'))]
+        with patch('floorplan_change.integrated.engine.observe_changes',
+                   side_effect=ModuleNotFoundError("No module named 'paddleocr'")):
+            result,geometry=analyze(*frames,sources,(.05,.05,.95,.95))
+        self.assertTrue(result['changes']);self.assertTrue(result['events'])
+        self.assertTrue(result['contract']['raw_geometry_preserved'])
+        self.assertTrue(any(error['stage']=='EXISTING_OCR' and
+                            error['type']=='ModuleNotFoundError' for error in result['errors']))

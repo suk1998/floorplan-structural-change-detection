@@ -1,14 +1,14 @@
 """Phase 1 shape-first OCR inside selected Ref/Target ROIs."""
+from importlib import import_module
 import json
-import re
 import re
 from pathlib import Path
 import cv2
 import numpy as np
 
 try:
-    import pytesseract
-    from pytesseract import Output
+    pytesseract = import_module("pytesseract")
+    Output = pytesseract.Output
 except ImportError:
     pytesseract = None
     Output = None

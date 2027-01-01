@@ -52,7 +52,7 @@ python scripts/check_deployment.py
 python -m streamlit run deploy/streamlit_app.py
 ```
 
-The first comparison provisions approximately 140 MB of official CPU PP-OCRv6 weights from pinned revisions with SHA-256 verification. Model download requires internet; PDFs are not sent to an external OCR API. Geometry remains available if OCR provisioning fails.
+The root `requirements.txt` installs the core geometry/UI dependencies plus the optional CPU PP-OCR runtime separated in `requirements-ppocr-research-cpu.txt`. The base pipeline can run geometric comparison without OCR. The first OCR execution provisions approximately 140 MB of official PP-OCRv6 weights from pinned revisions with SHA-256 verification. Model download requires internet; PDFs are not sent to an external OCR API. If OCR installation, model provisioning or inference fails, geometric results and candidates remain available while text interpretation is limited.
 
 ## Community Cloud
 

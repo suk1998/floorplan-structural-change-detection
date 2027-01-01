@@ -1,0 +1,4 @@
+# Optional CPU PP-OCR runtime included by the root Cloud manifest.
+paddlepaddle==3.3.1
+paddleocr==3.7.0
+paddlex==3.7.2

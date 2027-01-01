@@ -1,5 +1,6 @@
 # Sole Community Cloud dependency manifest, including deploy/streamlit_app.py.
-# Keep dependencies here directly; do not add an entrypoint-directory forwarder.
+# Optional CPU OCR dependencies are included by this root manifest.
+-r requirements-ppocr-research-cpu.txt
 numpy==1.26.4
 opencv-contrib-python==4.10.0.84
 scipy==1.15.3
@@ -11,6 +12,3 @@ networkx==3.6.1
 pillow>=11,<13
 psutil>=6,<8
 threadpoolctl==3.6.0
-paddlepaddle==3.3.1
-paddleocr==3.7.0
-paddlex==3.7.2

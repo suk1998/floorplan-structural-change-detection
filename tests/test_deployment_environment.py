@@ -21,6 +21,14 @@ class DeploymentEnvironmentTests(unittest.TestCase):
         self.assertEqual(report['installed_threadpoolctl'],'3.6.0')
         self.assertTrue(report['module_origin'])
 
+    def test_core_and_optional_ocr_requirements_have_one_install_contract(self):
+        root=(ROOT/'requirements.txt').read_text(encoding='utf-8').lower()
+        optional=(ROOT/'requirements-ppocr-research-cpu.txt').read_text(encoding='utf-8').lower()
+        self.assertIn('-r requirements-ppocr-research-cpu.txt',root)
+        for name in ('paddlepaddle','paddleocr','paddlex'):
+            self.assertNotIn(name,root)
+            self.assertIn(name,optional)
+
     def test_entrypoint_manifest_shadow_is_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
             root=Path(temporary);(root/'deploy').mkdir()

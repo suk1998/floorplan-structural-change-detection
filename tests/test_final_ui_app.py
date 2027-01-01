@@ -8,6 +8,7 @@ from streamlit.runtime.uploaded_file_manager import UploadedFile,UploadedFileRec
 from streamlit.proto.Common_pb2 import FileURLs
 
 APP=Path(__file__).resolve().parents[1]/'fscd_app.py'
+DEPLOY_APP=Path(__file__).resolve().parents[1]/'deploy/streamlit_app.py'
 
 
 def pdf(pages=1,password=None):
@@ -44,6 +45,21 @@ class FinalUIAppTests(unittest.TestCase):
         self.assertFalse(app.metric);self.assertFalse(app.tabs);self.assertFalse(app.get('download_button'))
         self.assertFalse(app.expander[0].proto.expanded)
         self.assertEqual(app.session_state.project_review_status,'AWAITING_USER_REVIEW')
+
+    def test_official_cloud_entrypoint_displays_privacy_and_ocr_notice(self):
+        app=AppTest.from_file(str(DEPLOY_APP),default_timeout=30).run()
+        self.assertFalse(app.exception)
+        warning=' '.join(item.value for item in app.warning)
+        self.assertIn('기밀·개인정보가 포함된 도면',warning)
+        self.assertIn('100 MB',warning)
+        self.assertTrue(any('한글 인식은 보장하지 않습니다' in item.value for item in app.caption))
+        self.assertEqual(len(app.get('file_uploader')),2)
+        self.assertFalse(app.checkbox)
+
+    def test_cloud_ui_labels_are_not_mojibake(self):
+        source=APP.read_text(encoding='utf-8')
+        self.assertNotIn('???',source)
+        self.assertIn('성능 진단 JSON 내보내기',source)
 
     def test_pages_require_roi_confirmation_and_page_change_invalidates_results(self):
         ref,target=upload(pdf(2),'reference.pdf'),upload(pdf(3),'target.pdf')

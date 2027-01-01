@@ -41,7 +41,7 @@ python scripts/check_deployment.py
 python -m streamlit run deploy/streamlit_app.py
 ```
 
-첫 비교 시 고정 리비전·SHA-256의 공식 PP-OCRv6 CPU 모델(약 140 MB)을 다운로드합니다. 모델 다운로드에는 인터넷이 필요합니다. 입력 PDF는 외부 OCR API로 보내지 않습니다. 모델 준비에 실패해도 기하 비교는 유지하고 문자 해석의 한계를 표시합니다.
+루트 `requirements.txt`는 기본 기하·UI 의존성과 `requirements-ppocr-research-cpu.txt`에 분리된 선택적 CPU PP-OCR 런타임을 함께 설치합니다. 기본 파이프라인은 OCR 없이도 기하 비교를 실행합니다. 첫 OCR 실행 시 고정 리비전·SHA-256의 공식 PP-OCRv6 모델(약 140 MB)을 다운로드합니다. 모델 다운로드에는 인터넷이 필요하지만 입력 PDF는 외부 OCR API로 보내지 않습니다. OCR 설치·모델 준비 또는 실행에 실패해도 기하 결과와 후보는 유지하고 문자 해석의 한계를 표시합니다.
 
 ## Streamlit Community Cloud 설정
 
